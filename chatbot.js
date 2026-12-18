@@ -65,6 +65,12 @@ if (toolbar && printButton && typeof window.HTMLDialogElement?.prototype.showMod
     icon.setAttribute('aria-hidden', 'true');
     quickLaunch.prepend(icon);
     document.body.append(quickLaunch);
+    if ('IntersectionObserver' in window) {
+      const toolbarObserver = new IntersectionObserver(([entry]) => {
+        quickLaunch.classList.toggle('is-toolbar-visible', entry.isIntersecting);
+      });
+      toolbarObserver.observe(printButton);
+    }
   }
 
   const log = dialog.querySelector('.chatbot-log');
