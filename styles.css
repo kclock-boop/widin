@@ -808,17 +808,11 @@ label.agenda-check-item, .agenda-check-item label { cursor: pointer; }
 }
 
 /* WIDIN product identity and detailed consulting tables */
-:root { --hero-wash: 231 241 250; --edge-accent: #245a91; }
-.home-hero { color: #12304f; border-color: #9bb8d1; }
-.home-hero .hero-consultants, .home-hero .hero-consultants strong, .home-hero .hero-description { color: #29435e; }
-.home-brandline .company-brand { background: #fff; color: #12304f; }
+/* Keep the Nokwon cover palette and blend the photograph into its warm background. */
+:root { --edge-accent: #245a91; }
 .company-brand .widin-brand { width: clamp(95px, 5.6vw, 120px); height: auto; }
-.home-program { background: #c0d7ec; color: #163655; }
-.home-hero .hero-art { left: 37%; }
-.home-hero .hero-art img { object-position: center top; }
-.home-hero .hero-art::after {
-  background: linear-gradient(90deg, rgb(var(--hero-wash)), rgb(var(--hero-wash) / 92%) 12%, rgb(var(--hero-wash) / 32%) 33%, transparent 53%);
-}
+.home-hero .hero-art { left: 42%; }
+.home-hero .hero-art img { object-position: center top; filter: saturate(.76) sepia(.12); }
 .home-hero .hero-inner { min-height: clamp(246px, 16.5vw, 316px); }
 .company-product-photo { margin: 10px 0 14px; padding: 8px; border: 1px solid #d2e2ef; border-radius: 9px; background: #f4f8fb; }
 .company-product-photo img { display: block; width: 100%; max-height: 330px; object-fit: contain; height: auto; border-radius: 5px; }
