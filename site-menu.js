@@ -13,6 +13,7 @@
     ]],
     ['구축 사례', [
       ['실제 구축 사례', [['전체 사례 및 동종업계 벤치마크', '#cases'], ['AI 품질관리', '#case-ai'], ['예지보전', '#case-pdm'], ['APS 생산계획', '#case-aps'], ['AMR 공정물류', '#case-amr'], ['디지털트윈', '#case-twin']]],
+      ['국내 공급사 후보·평가', [['전체 공급사 및 평가표', '#suppliers'], ['AI 품질관리 공급사', '#suppliers-ai'], ['예지보전 공급사', '#suppliers-pdm'], ['APS 생산계획 공급사', '#suppliers-aps'], ['AMR 공정물류 공급사', '#suppliers-amr'], ['디지털트윈 공급사', '#suppliers-twin']]],
     ]],
     ['수행일지', [
       ['1회차 기록', [['수행결과(1회차)', '#results'], ['수행일지와 증빙', '#records']]],
