@@ -28,7 +28,9 @@ function openAgenda(id, focus = false) {
     filterAgenda();
   }
   item.open = true;
-  if (focus) item.querySelector('summary').focus({ preventScroll: true });
+  const diagnosisStage = target.closest('details[data-diagnosis-stage]');
+  if (diagnosisStage) diagnosisStage.open = true;
+  if (focus) (diagnosisStage || item).querySelector('summary').focus({ preventScroll: true });
   target.scrollIntoView({ block: 'start' });
 }
 

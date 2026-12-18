@@ -2,7 +2,7 @@
   const nav = document.querySelector('.section-nav-inner');
   const menus = [
     ['컨설팅 회의', [
-      ['1차 킥오프', [['전체 안건', '#agenda'], ['기업소개', '#company'], ['12회차 수행계획', '#schedule'], ['현장순회', '#diagnosis'], ['토론 및 Q&A', '#decisions']]],
+      ['1차 킥오프', [['전체 안건', '#agenda'], ['기업소개', '#company'], ['12회차 수행계획', '#schedule'], ['현장순회', '#diagnosis'], ['공정별 현장진단 체크리스트', '#diagnosis-checklist'], ['토론 및 Q&A', '#decisions']]],
       ['차기 회의', [['2차 현장진단 준비', '#next-visit']]],
     ]],
     ['스마트공장 자료실', [
