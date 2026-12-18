@@ -862,3 +862,13 @@ label.agenda-check-item, .agenda-check-item label { cursor: pointer; }
 .presentation-deck:is(:fullscreen,.is-immersive) .widin-slide { max-height: calc(100dvh - 78px); max-width: calc((100dvh - 78px) * 16 / 9); margin: auto; }
 @media(max-width:540px){ .widin-slide { min-height: 340px; aspect-ratio: auto; } }
 @media print { .widin-slide { print-color-adjust: exact; } }
+
+/* The 12-session PDF is the primary meeting view; the detailed plan remains available on demand. */
+.plan-details { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: #f8fbfd; }
+.plan-details > summary { color: var(--teal); font-size: 14px; font-weight: 800; cursor: pointer; }
+.plan-details-content { padding-top: 7px; }
+@media print {
+  .plan-details { padding: 0; border: 0; background: transparent; }
+  .plan-details > summary { display: none; }
+  .plan-details::details-content { content-visibility: visible !important; }
+}

@@ -82,10 +82,16 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
   });
 });
 
+const planDetails = document.querySelector('#schedule .plan-details');
+let planDetailsWasOpen;
 let printState;
 window.addEventListener('beforeprint', () => {
   if (printState) return;
   printState = items.map((item) => ({ open: item.open, hidden: item.hidden }));
+  if (planDetails) {
+    planDetailsWasOpen = planDetails.open;
+    planDetails.open = true;
+  }
   items.forEach((item) => {
     item.removeAttribute('name');
     item.hidden = false;
@@ -99,6 +105,7 @@ window.addEventListener('afterprint', () => {
     item.hidden = printState[index].hidden;
     item.setAttribute('name', agendaGroup);
   });
+  if (planDetails) planDetails.open = planDetailsWasOpen;
   printState = undefined;
 });
 document.querySelector('#print').addEventListener('click', () => window.print());
