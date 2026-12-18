@@ -29,9 +29,21 @@ function openAgenda(id, focus = false) {
   }
   item.open = true;
   const diagnosisStage = target.closest('details[data-diagnosis-stage]');
+  const planSection = target.closest('details.plan-details');
   if (diagnosisStage) diagnosisStage.open = true;
-  if (focus) (diagnosisStage || item).querySelector('summary').focus({ preventScroll: true });
+  if (planSection) planSection.open = true;
+  if (focus) (diagnosisStage || planSection || item).querySelector('summary').focus({ preventScroll: true });
   target.scrollIntoView({ block: 'start' });
+}
+
+function openCaseStudy(id, focus = false) {
+  const target = document.getElementById(id);
+  const study = target?.closest('details.case-study');
+  if (!study) return false;
+  study.open = true;
+  if (focus) study.querySelector('summary').focus({ preventScroll: true });
+  target.scrollIntoView({ block: 'start' });
+  return true;
 }
 
 function goToMeetingSection(hash) {
@@ -45,7 +57,7 @@ function goToMeetingSection(hash) {
   }
   if (target.closest('.agenda-item')) {
     openAgenda(id, true);
-  } else {
+  } else if (!openCaseStudy(id, true)) {
     target.scrollIntoView({ block: 'start' });
   }
 }
@@ -85,11 +97,15 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 });
 
 const planDetails = document.querySelector('#schedule .plan-details');
+const caseStudies = [...document.querySelectorAll('details.case-study')];
+let casePrintState;
 let planDetailsWasOpen;
 let printState;
 window.addEventListener('beforeprint', () => {
   if (printState) return;
   printState = items.map((item) => ({ open: item.open, hidden: item.hidden }));
+  casePrintState = caseStudies.map(study => study.open);
+  caseStudies.forEach(study => { study.open = true; });
   if (planDetails) {
     planDetailsWasOpen = planDetails.open;
     planDetails.open = true;
@@ -108,12 +124,18 @@ window.addEventListener('afterprint', () => {
     item.setAttribute('name', agendaGroup);
   });
   if (planDetails) planDetails.open = planDetailsWasOpen;
+  caseStudies.forEach((study, index) => { study.open = casePrintState[index]; });
   printState = undefined;
 });
 document.querySelector('#print').addEventListener('click', () => window.print());
-window.addEventListener('hashchange', () => openAgenda(location.hash.slice(1)));
+window.addEventListener('hashchange', () => {
+  const id = location.hash.slice(1);
+  openAgenda(id);
+  openCaseStudy(id);
+});
 filterAgenda();
 openAgenda(location.hash.slice(1));
+openCaseStudy(location.hash.slice(1));
 
 function setupMeetingChecklist() {
   const round = document.querySelector('.meeting-picker')?.dataset.meeting;
