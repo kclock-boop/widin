@@ -197,3 +197,52 @@
   .work-interview-print [data-interview-panel] > .work-panel-body > .work-record > :not(.interview-block) { display: none !important; }
   .work-interview-print .work-cover h1 { font-size: 17pt; }
 }
+
+/* Field diagnosis results and shared evidence worksheet */
+.field-cover-progress { min-width: 210px; display: flex; flex-direction: column; gap: 6px; padding: 15px 18px; background: #fff; border: 1px solid #bcd7d5; border-radius: 9px; }
+.field-cover-progress > span { color: #356a72; font-weight: 850; font-size: 12px; }
+.field-cover-progress > strong { font-size: 29px; color: #165c54; font-weight: 900; line-height: 1.2; }
+.field-cover-progress > small { margin-top: 0; font-size: 11.5px; }
+.field-cover-progress progress, .field-nav-card progress { width: 100%; accent-color: #0f7664; height: 9px; }
+.field-overview { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; margin-bottom: 17px; }
+.field-nav-card { display: grid; gap: 6px; padding: 12px 11px; background: #fff; border: 1px solid #c9dce8; border-radius: 8px; text-decoration: none; min-width: 0; }
+.field-nav-card strong { color: #214f6d; font-size: 13px; font-weight: 850; }
+.field-nav-card > span { color: #4c7181; font-size: 11px; line-height: 1.55; }
+.field-nav-card:hover { background: #e8f3f1; border-color: #9dc8be; }
+.field-result-fields { grid-template-columns: repeat(4,minmax(0,1fr)); align-items: start; }
+.field-result-fields > .work-field.field-note { grid-column: 1/3; grid-row: 2; }
+.field-result-fields > .work-field.field-action { grid-column: 3/5; grid-row: 2; }
+.field-result-fields > .work-field.field-owner { grid-column: 1/3; }
+.field-result-fields .interview-checked { padding-top: 25px; justify-self: start; }
+.field-result-fields > label:nth-child(6) { grid-column: 3/5; grid-row: 3; }
+.field-result-fields [data-field-verdict][data-verdict="개선 필요"] { background: #fff0df; color: #92531b; border-color: #dcb987; }
+.field-result-fields [data-field-verdict][data-verdict="확인 완료"] { background: #eaf5ee; color: #176353; border-color: #accfbc; }
+.field-result-fields [data-field-verdict][data-verdict="자료 요청"], .field-result-fields [data-field-verdict][data-verdict="추가 확인"] { background: #edf4fa; color: #285b90; }
+.field-linked-result { display: block; padding: 6px 9px; margin: 5px 0 9px; background: #eef4f8; border-radius: 5px; font-size: 12px; color: #456f85; white-space: pre-wrap; line-height: 1.5; }
+.field-linked-result[data-verdict="개선 필요"] { background: #fff2e5; color: #92531b; }
+.field-linked-result[data-verdict="확인 완료"] { background: #e8f5ed; color: #185f52; }
+.field-result-link { margin-left: 12px; }
+.field-sample { padding: 12px; border: 1px solid #c9dce8; border-radius: 8px; background: #fff; margin: 10px 0; }
+.field-sample h4 { margin: 0 0 6px; }
+.field-summary-form { background: #f4f8fb; border: 1px solid #cadce7; border-radius: 8px; padding: 12px; margin: 13px 0; }
+.field-workspace .work-links .button { width: auto; }
+@media (max-width: 760px) {
+  .field-cover-progress { width: 100%; min-width: 0; padding: 10px 12px; }
+  .field-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .field-result-fields { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .field-result-fields > .work-field.field-note,
+  .field-result-fields > .work-field.field-action,
+  .field-result-fields > .work-field.field-owner,
+  .field-result-fields > label:nth-child(6) { grid-column: 1/-1; grid-row: auto; }
+  .field-result-fields .interview-checked { padding-top: 21px; }
+}
+@media print {
+  .field-overview, .field-workspace .field-cover-progress { display: none; }
+  .field-result-fields { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .field-result-fields > .work-field.field-note { grid-column: 1/3; grid-row: 2; }
+  .field-result-fields > .work-field.field-action { grid-column: 3/5; grid-row: 2; }
+  .field-result-fields > .work-field.field-owner { grid-column: 1/3; grid-row: 3; }
+  .field-result-fields > label:nth-child(6) { grid-column: 3/5; grid-row: 3; }
+  .field-result-fields .interview-checked { padding-top: 0; }
+  .field-sample { break-inside: avoid; }
+}

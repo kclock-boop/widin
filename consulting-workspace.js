@@ -146,6 +146,77 @@
     return element;
   }
 
+  function fieldVerdicts(scope) {
+    return Array.from({ length: 8 }, (_, i) => getValue(scope,
+      'interview-' + String(i + 1).padStart(2, '0') + '-verdict'));
+  }
+
+  function fieldCounts(values) {
+    return {
+      judged: values.filter(Boolean).length,
+      issues: values.filter(value => value === '개선 필요').length,
+      requests: values.filter(value => value === '자료 요청').length,
+      review: values.filter(value => value === '추가 확인').length,
+    };
+  }
+
+  function fieldSummary(counts, total) {
+    return '판정 ' + counts.judged + '/' + total + ' · 개선 필요 ' + counts.issues +
+      ' · 자료 요청 ' + counts.requests + ' · 추가 확인 ' + counts.review;
+  }
+
+  function updateFieldResults() {
+    const domains = [...document.querySelectorAll('[data-interview-domain]')];
+    let all = [];
+    for (const domain of domains) {
+      const key = domain.dataset.interviewDomain;
+      const scope = 'request-' + key;
+      const verdicts = fieldVerdicts(scope);
+      all.push(...verdicts);
+      const counts = fieldCounts(verdicts);
+      const nav = document.querySelector('[data-field-nav="' + key + '"]');
+      if (nav) {
+        nav.textContent = fieldSummary(counts, verdicts.length);
+        document.querySelector('[data-field-meter="' + key + '"]').value = counts.judged;
+        document.querySelector('[data-field-panel="' + key + '"]').textContent = '판정 ' + counts.judged + '/' + verdicts.length;
+      }
+      for (const item of domain.querySelectorAll('[data-interview-item]')) {
+        const prefix = item.dataset.interviewKey;
+        const verdict = getValue(scope, prefix + '-verdict');
+        const link = item.querySelector('[data-field-linked-result]');
+        if (link) {
+          const action = getValue(scope, prefix + '-action');
+          const due = getValue(scope, prefix + '-due');
+          link.textContent = '현장 판정 · ' + (verdict || '미점검') +
+            (action ? ' / 후속 조치 · ' + action : '') + (due ? ' / 기한 · ' + due : '');
+          link.dataset.verdict = verdict;
+        }
+        const select = item.querySelector('[data-field-verdict]');
+        if (select) select.dataset.verdict = verdict;
+      }
+    }
+    const total = document.querySelector('[data-field-total]');
+    if (total) {
+      const counts = fieldCounts(all);
+      total.textContent = counts.judged + ' / ' + all.length;
+      const meter = document.querySelector('[data-field-total-meter]');
+      meter.max = all.length || 1;
+      meter.value = counts.judged;
+      let missing = 0;
+      for (const domain of domains) {
+        const scope = 'request-' + domain.dataset.interviewDomain;
+        for (const item of domain.querySelectorAll('[data-interview-item]')) {
+          const prefix = item.dataset.interviewKey;
+          if (getValue(scope, prefix + '-verdict') &&
+              !getValue(scope, prefix + '-note').trim()) missing++;
+        }
+      }
+      document.querySelector('[data-field-detail]').textContent =
+        '개선 필요 ' + counts.issues + ' · 자료 요청 ' + counts.requests +
+        ' · 추가 확인 ' + counts.review + ' · 근거 미기재 ' + missing;
+    }
+  }
+
   function updateRequests() {
     const requested = requestTopics.filter(([scope]) =>
       ['기업 요청 확인', '협의 완료'].includes(getValue(scope, 'status'))).length;
@@ -169,6 +240,13 @@
         if (owner || due) textBlock(card, 'small', [owner, due].filter(Boolean).join(' · '));
         const link = textBlock(card, 'a', '요청 기록 바로가기');
         link.href = 'workbench.html#' + scope;
+        if (scope !== 'request-foundation') {
+          const counts = fieldCounts(fieldVerdicts(scope));
+          textBlock(card, 'small', fieldSummary(counts, 8));
+          const resultLink = textBlock(card, 'a', '현장진단 결과');
+          resultLink.href = 'field-diagnosis.html#field-' + scope.slice('request-'.length);
+          resultLink.className = 'field-result-link';
+        }
         element.append(card);
       }
     }
@@ -247,6 +325,7 @@
   function update() {
     fields.forEach(updateMirror);
     updateInterviews();
+    updateFieldResults();
     updateMetrics();
     updateDurations();
     updateRequests();
@@ -264,7 +343,7 @@
     const rows = [['기록 구분', '항목', '입력 내용']];
     for (const record of selection) {
       const scope = record.dataset.record;
-      const title = record.closest('.work-panel')?.querySelector('summary strong')?.textContent ??
+      const title = record.dataset.recordTitle ?? record.closest('.work-panel')?.querySelector('summary strong')?.textContent ??
         record.closest('.work-section')?.querySelector('h2')?.textContent ?? scope;
       for (const field of record.querySelectorAll('[data-work-field]')) {
         const label = field.closest('label');
@@ -295,7 +374,7 @@
 
   function exportInterviews() {
     const rows = [['기술 분야', '구분', '면담 항목', '담당자에게 질문', '요청 자료', '핵심 확인사항',
-      '답변 확인', '자료 상태', '답변·확인 근거', '자료 담당자 / 기한']];
+      '답변 확인', '자료 상태', '답변·확인 근거', '자료 담당자 / 기한', '현장 판정', '후속 조치', '후속 기한']];
     for (const domain of document.querySelectorAll('[data-interview-domain]')) {
       const title = domain.querySelector('.interview-heading h4').textContent.split(' · ')[0];
       for (const item of domain.querySelectorAll('[data-interview-item]')) {
@@ -304,12 +383,41 @@
           item.querySelector('h5').textContent, ...columns,
           item.querySelector('[data-interview-checked]').checked ? '확인' : '미확인',
           item.querySelector('[data-interview-evidence]').value || '미요청 / 미확인',
-          item.querySelector('textarea').value, item.querySelector('input[type=text]').value]);
+          item.querySelector('textarea').value, item.querySelector('input[type=text]').value,
+          getValue('request-' + domain.dataset.interviewDomain, item.dataset.interviewKey + '-verdict') || '미점검',
+          getValue('request-' + domain.dataset.interviewDomain, item.dataset.interviewKey + '-action'),
+          getValue('request-' + domain.dataset.interviewDomain, item.dataset.interviewKey + '-due')]);
       }
     }
     downloadCsv(rows, '위딘_5개기술_면담_자료요청표.csv');
   }
   document.querySelector('[data-interview-export]')?.addEventListener('click', exportInterviews);
+  function exportFieldDiagnosis() {
+    const common = [
+      ['journal-01', 'date', '진단일'], ['journal-01', 'participants', '참석자'],
+      ['field-visit', 'product', '대표 품번'], ['field-visit', 'lot', '작업지시·LOT·설비'],
+      ['field-visit', 'scope', '진단·자료 범위']
+    ];
+    const commonValues = common.map(([scope, key]) => getValue(scope, key));
+    const rows = [[...common.map(([, , title]) => title), '기술 분야', '면담 항목', '구분', '질문', '요청 자료',
+      '핵심 확인사항', '현장 판정', '답변 확인', '자료 상태', '1차 확인 결과·증빙', '추가 요청·개선 조치', '자료 담당자 / 기한', '후속 기한']];
+    for (const domain of document.querySelectorAll('[data-interview-domain]')) {
+      const scope = 'request-' + domain.dataset.interviewDomain;
+      const title = domain.querySelector('.interview-heading h4').textContent.split(' · ')[0];
+      for (const item of domain.querySelectorAll('[data-interview-item]')) {
+        const key = item.dataset.interviewKey;
+        const value = field => getValue(scope, key + '-' + field);
+        const columns = [...item.querySelectorAll('.interview-columns p')].map(element => element.textContent);
+        rows.push([...commonValues, title, item.querySelector('h5').textContent,
+          item.dataset.interviewPriority === 'core' ? '우선 질문' : '세부 확인', ...columns,
+          value('verdict') || '미점검', value('checked') === '1' ? '확인' : '미확인',
+          value('evidence') || '미요청 / 미확인', value('note'), value('action'), value('owner'), value('due')]);
+      }
+    }
+    downloadCsv(rows, '위딘_1차_5개기술_현장진단결과.csv');
+  }
+  document.querySelector('[data-field-export]')?.addEventListener('click', exportFieldDiagnosis);
+
 
   document.querySelector('[data-work-export]').addEventListener('click', () => {
     const name = document.querySelector('h1').textContent.replace(/[()·/]/g, '').replace(/\s+/g, '_');

@@ -1098,3 +1098,17 @@ label.agenda-check-item, .agenda-check-item label { cursor: pointer; }
 .kickoff-action-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 @media (max-width: 700px) { .kickoff-worklinks { grid-template-columns: 1fr; gap: 5px; } .kickoff-worklinks > div { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media print { .kickoff-worklinks, .kickoff-action-row { display: none !important; } }
+
+/* First-round field diagnosis entry */
+.toolbar.toolbar-with-diagnosis { grid-template-columns: minmax(0,1fr) minmax(125px,178px) auto auto; }
+.toolbar.toolbar-with-diagnosis.toolbar-with-chatbot { grid-template-columns: minmax(0,1fr) minmax(125px,178px) auto auto auto; }
+.button.diagnosis-launch { color: #fff; background: #285b90; border: 1px solid #285b90; gap: 6px; padding-inline: 11px; white-space: nowrap; min-height: 44px; font-size: 13px; }
+.button.diagnosis-launch:hover { background: #204674; border-color: #204674; }
+.diagnosis-launch span { font-size: 16px; line-height: 1; }
+@media (max-width: 760px) {
+  .toolbar.toolbar-with-diagnosis, .toolbar.toolbar-with-diagnosis.toolbar-with-chatbot { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .toolbar.toolbar-with-diagnosis .search { grid-column: 1/-1; }
+  .toolbar.toolbar-with-diagnosis .jump { grid-column: 1/-1; }
+  .toolbar.toolbar-with-diagnosis .diagnosis-launch { white-space: normal; }
+  .toolbar.toolbar-with-diagnosis #print { grid-column: 1/-1; }
+}
