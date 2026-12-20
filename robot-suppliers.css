@@ -1,0 +1,86 @@
+.supplier-stat article strong { font-size: 20px; }
+.supplier-matrix { min-width: 940px; }
+.supplier-matrix tbody th { min-width: 160px; }
+.supplier-matrix td:nth-child(3) { min-width: 180px; }
+.supplier-matrix td:last-child { min-width: 105px; }
+.supplier-candidate-links { display: grid; gap: 7px; }
+.supplier-candidate-links a { color: #245b77; font-weight: 800; }
+.supplier-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.supplier-profile, .supplier-case, .supplier-eval-card {
+  border: 1px solid #cbdce7;
+  border-radius: 9px;
+  padding: 14px;
+  background: #f7fafc;
+  min-width: 0;
+  scroll-margin-top: 12px;
+}
+.supplier-profile small, .supplier-case small, .supplier-eval-card header small {
+  color: #426d87;
+  font-size: 12px;
+  font-weight: 800;
+}
+.supplier-profile h3, .supplier-case h3, .supplier-eval-card h3 {
+  color: #183f5e;
+  font-size: 17px;
+  margin: 5px 0 10px;
+}
+.supplier-profile dl { margin: 6px 0 8px; }
+.supplier-profile dt {
+  margin: 9px 0 3px;
+  color: #215b6b;
+  font-weight: 820;
+  font-size: 13px;
+}
+.supplier-profile dd { margin: 0; }
+.supplier-profile dd, .supplier-profile p, .supplier-case p, .supplier-eval-card p {
+  color: #345568;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.supplier-profile p { margin: 11px 0 0; }
+.supplier-case { margin: 10px 0; background: #fff; }
+.supplier-case p { margin: 6px 0; }
+.supplier-case .work-links { margin: 10px 0 0; }
+.supplier-eval-card { margin: 12px 0; }
+.supplier-eval-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.supplier-eval-card header h3 { margin: 0 0 4px; }
+.supplier-eval-card header output {
+  font-size: 14px;
+  color: #315875;
+  background: #e6edf4;
+  border-radius: 7px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  font-weight: 850;
+}
+.supplier-eval-card header output.is-complete { color: #175c53; background: #dcefe8; }
+.supplier-eval-card .supplier-rank-status {
+  background: #e6f2ef;
+  color: #205c53;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-weight: 800;
+  margin: 10px 0 0;
+}
+.supplier-eval-panel summary .robot-priority-tag { flex-shrink: 0; }
+.supplier-group-status { display: block; }
+@media (max-width: 700px) {
+  .supplier-profile-grid { grid-template-columns: 1fr; }
+}
+@media print {
+  .supplier-matrix { min-width: 0; }
+  .supplier-profile, .supplier-case { break-inside: avoid; }
+  .supplier-eval-card { break-inside: auto; }
+  [data-robot-supplier-export] { display: none !important; }
+}
