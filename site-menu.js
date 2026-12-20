@@ -2,7 +2,7 @@
   const nav = document.querySelector('.section-nav-inner');
   const menus = [
     ['컨설팅 회의', [
-      ['1차 킥오프', [['전체 안건', '#agenda'], ['기업소개', '#company'], ['12회차 수행계획', '#schedule'], ['현장순회', '#diagnosis'], ['1차 회의·현장진단 결과 입력', 'field-diagnosis.html'], ['현장진단 자동 분석', 'proposal-analysis.html'], ['공정별 현장진단 체크리스트', '#diagnosis-checklist'], ['5개 기술 심층 면담·자료요청', 'workbench.html#interview'], ['토론 및 Q&A', '#decisions']]],
+      ['1차 킥오프', [['전체 안건', '#agenda'], ['기업소개', '#company'], ['12회차 수행계획', '#schedule'], ['현장순회', '#diagnosis'], ['1차 회의·현장진단 결과 입력', 'field-diagnosis.html'], ['현장진단 자동 분석', 'proposal-analysis.html'], ['가상 작성 예시', 'analysis-examples.html'], ['공정별 현장진단 체크리스트', '#diagnosis-checklist'], ['5개 기술 심층 면담·자료요청', 'workbench.html#interview'], ['토론 및 Q&A', '#decisions']]],
       ['2차 현장진단 회의(안)', [['2차 회의 전체 안건', 'meeting-02.html'], ['1차 후속조치', 'meeting-02.html#carry-over'], ['대표 품목·LOT 추적', 'meeting-02.html#process-flow'], ['5개 기술 데이터 확인', 'meeting-02.html#data-review'], ['3차 추진계획 협의', 'meeting-02.html#decisions']]],
     ]],
     ['스마트공장 자료실', [
@@ -10,6 +10,7 @@
       ['공공 안내', [['스마트공장 자료실', '#library'], ['2027년 스마트공장 구축사업', '#smart-factory-2027'], ['스마트공장 사업관리시스템', 'https://www.smart-factory.kr/'], ['경남테크노파크', 'https://www.gntp.or.kr/biz/smartFactory']]],
     ]],
     ['기업 요청사항', [
+      ['가상 작성 예시', [['가상 현장진단·자동분석 전체', 'analysis-examples.html'], ['APS 예시', 'analysis-examples.html#example-aps'], ['AI 품질 예시', 'analysis-examples.html#example-ai'], ['예지보전 예시', 'analysis-examples.html#example-pdm'], ['AMR 예시', 'analysis-examples.html#example-amr'], ['디지털트윈 예시', 'analysis-examples.html#example-twin']]],
       ['AS-IS / TO-BE·개선효과 자동 분석', [['전체 자동 분석', 'proposal-analysis.html'], ['APS 분석', 'proposal-analysis.html#analysis-aps'], ['AI 품질 분석', 'proposal-analysis.html#analysis-ai'], ['예지보전 분석', 'proposal-analysis.html#analysis-pdm'], ['AMR 분석', 'proposal-analysis.html#analysis-amr'], ['디지털트윈 분석', 'proposal-analysis.html#analysis-twin']]],
       ['현장진단 결과 입력', [['전체 현장진단 및 1차 회의 결과', 'field-diagnosis.html'], ['APS 생산계획', 'field-diagnosis.html#field-aps'], ['AI 품질관리', 'field-diagnosis.html#field-ai'], ['예지보전', 'field-diagnosis.html#field-pdm'], ['AMR 공정물류', 'field-diagnosis.html#field-amr'], ['디지털트윈', 'field-diagnosis.html#field-twin']]],
       ['1차 면담·자료요청 (40개)', [['전체 면담표', 'workbench.html#interview'], ['APS 생산계획 면담', 'workbench.html#interview-aps'], ['AI 품질관리 면담', 'workbench.html#interview-ai'], ['예지보전 면담', 'workbench.html#interview-pdm'], ['AMR 공정물류 면담', 'workbench.html#interview-amr'], ['디지털트윈 면담', 'workbench.html#interview-twin']]],

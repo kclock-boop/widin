@@ -1,5 +1,6 @@
 (() => {
   const prefix = 'widin:consulting-workbook:';
+  const exampleMode = document.body.hasAttribute('data-analysis-example');
   const fields = [...document.querySelectorAll('[data-work-field]')];
   const inputs = new Map(fields.map(field => [
     field.closest('[data-record]').dataset.record + ':' + field.dataset.workField, field
@@ -10,6 +11,10 @@
   const domains = Object.keys(widinAnalysisConfig);
 
   function read(scope, key) {
+    if (exampleMode) {
+      return typeof widinExampleRecords === 'undefined' ? '' :
+        String(widinExampleRecords[scope]?.[key] ?? '').trim();
+    }
     const field = inputs.get(scope + ':' + key);
     if (field) return field.type === 'checkbox' ? (field.checked ? '1' : '0') : field.value.trim();
     try { return (localStorage.getItem(prefix + scope + ':' + key) || '').trim(); }
@@ -295,12 +300,34 @@
       add(card,'strong',data.config.title);add(card,'small','판정 '+data.counts.judged+'/8 · 개선필요 '+data.counts.issue);
       add(card,'small','KPI 비교 '+data.counts.comparable+'/2');
     }
+    if(exampleMode) {
+      add(parent,'h3','가상 KPI 개선효과 종합 비교');
+      const comparisonWrap=add(parent,'div',null,'analysis-table-wrap');
+      const table=add(comparisonWrap,'table',null,'work-table example-overview-table');
+      const header=add(add(table,'thead'),'tr');
+      for(const title of ['기술 분야','KPI','AS-IS 가상 기준','TO-BE 가상 비교','자동 산출 차이']) {
+        const th=add(header,'th',title);th.scope='col';
+      }
+      const body=add(table,'tbody');
+      for(const data of values) {
+        for(const result of data.metrics) {
+          const row=add(body,'tr');
+          const th=add(row,'th');th.scope='row';
+          link(th,data.config.title,'#analysis-'+data.key);
+          add(row,'td',result.metric.name);
+          add(row,'td',metricValue(result.before,result.metric.unit));
+          add(row,'td',metricValue(result.after,result.metric.unit));
+          add(row,'td',result.change);
+        }
+      }
+      add(parent,'p','위 값은 가설 시나리오의 자동 계산 결과입니다. 동일한 실제 조건에서 검증한 성과는 현장진단 기록을 통해 별도로 확인합니다.','work-muted');
+    }
     const visit=add(parent,'div',null,'analysis-meeting');
     const date=read('journal-01','date');
     add(visit,'strong','1차 회의 입력 기록 '+(date?'· '+date:'· 일자 미기재'));
     add(visit,'p',read('journal-01','findings')||'현장 확인 결과 미기재');
     if(read('journal-01','actions'))add(visit,'p','합의·후속 조치 · '+read('journal-01','actions'));
-    link(visit,'현장진단 원본 입력 →','field-diagnosis.html#visit');
+    link(visit,exampleMode?'실제 현장진단의 별도 입력 화면 →':'현장진단 원본 입력 →','field-diagnosis.html#visit');
   }
 
   function renderTable(parent,data) {
@@ -363,10 +390,68 @@
       for(const [label,value] of sample.fields){add(list,'dt',label);add(list,'dd',value);}
     }
     const links=add(parent,'div',null,'work-links');
-    link(links,'현장진단 원본 입력','field-diagnosis.html#field-'+data.key);
-    link(links,'개선효과 원자료 입력','field-diagnosis.html#metrics-'+data.key);
+    if (exampleMode) link(links,'가상 현장진단 입력 예시 다시 보기','#example-input-'+data.key);
+    link(links,exampleMode?'실제 현장진단 작성(별도 기록)':'현장진단 원본 입력','field-diagnosis.html#field-'+data.key);
+    link(links,exampleMode?'실제 개선효과 원자료 입력(별도 기록)':'개선효과 원자료 입력','field-diagnosis.html#metrics-'+data.key);
     link(links,'기업 요청·개선과제 수정','workbench.html#request-'+data.key);
     link(links,'국내 공급사 및 평가','index.html#suppliers-'+data.key);
+  }
+
+  function renderExampleInput(parent,data) {
+    if (!exampleMode) return;
+    parent.replaceChildren();
+    const note=add(parent,'div',null,'example-indicator');
+    add(note,'strong','가상 현장진단 입력값 · '+data.config.title);
+    add(note,'p','아래 판정, 답변, 조치, 실적 수치는 설명용으로 만든 가상의 기록입니다. 실제 위딘의 실적 및 기록과 독립되어 있습니다.');
+    const context=add(parent,'div',null,'analysis-as-is-to-be');
+    const left=add(context,'article',null,'analysis-asis');
+    add(left,'h4','가상 AS-IS 입력 및 요청');
+    add(left,'p',data.actual);
+    add(left,'p',data.request);
+    const right=add(context,'article',null,'analysis-tobe');
+    add(right,'h4','가상 TO-BE · 적용 범위');
+    add(right,'p',data.target);
+    add(right,'p',data.pilot);
+    add(parent,'h3','현장진단 입력 예시 · 8개 항목');
+    const wrap=add(parent,'div',null,'analysis-table-wrap');
+    const table=add(wrap,'table',null,'work-table example-input-table');
+    const head=add(add(table,'thead'),'tr');
+    for(const title of ['현장진단 항목·판정','가상 확인 결과·증빙','자료 상태','가상 조치·담당·기한']) {
+      const th=add(head,'th',title);th.scope='col';
+    }
+    const body=add(table,'tbody');
+    for(const row of data.rows) {
+      const tr=add(body,'tr');
+      const th=add(tr,'th');th.scope='row';
+      add(th,'strong',row.title);
+      const badge=add(th,'small',row.priority+' · '+row.verdict,'analysis-verdict');
+      badge.dataset.verdict=row.verdict;
+      add(tr,'td',row.note||'가상 근거 미입력');
+      add(tr,'td',(row.answered?'답변 확인 · ':'')+row.evidence);
+      const action=add(tr,'td');
+      add(action,'p',row.action||'미정');
+      add(action,'small',[row.owner,row.due].filter(Boolean).join(' · '));
+    }
+    add(parent,'h3','개선효과 산출용 가상 원자료 입력 예시');
+    const meta=add(parent,'div',null,'analysis-comparison-context');
+    add(meta,'p','성격 · '+data.kind+' / 비교조건(가정) · '+data.matched);
+    add(meta,'p','현행 근거 · '+data.beforeRef+' / 비교 근거 · '+data.afterRef);
+    add(meta,'p',data.notes);
+    const rawWrap=add(parent,'div',null,'analysis-table-wrap');
+    const rawTable=add(rawWrap,'table',null,'work-table example-raw-table');
+    const rawHead=add(add(rawTable,'thead'),'tr');
+    for (const name of ['입력 필드','AS-IS 가상 기준','TO-BE 가상 비교']) {
+      const th=add(rawHead,'th',name);th.scope='col';
+    }
+    const rawBody=add(rawTable,'tbody');
+    for(const [id,title,unit] of data.config.input) {
+      const tr=add(rawBody,'tr');
+      const th=add(tr,'th',title+' ('+unit+')');th.scope='row';
+      add(tr,'td',read('field-metric-'+data.key,'before-'+id));
+      add(tr,'td',read('field-metric-'+data.key,'after-'+id));
+    }
+    const controls=add(parent,'div',null,'work-links');
+    link(controls,'이 예시의 AS-IS / TO-BE·자동 계산 결과 ↓','#analysis-'+data.key);
   }
 
   function escCsv(value) {
@@ -380,12 +465,15 @@
       rows.push([data.config.title,'신청 목표','기술 분야 목표','',data.actual,data.target,data.request,data.config.goal,data.config.source,[data.owner,data.due].filter(Boolean).join(' / ')]);
       for(const row of data.rows)rows.push([data.config.title,'현장진단',row.title,row.verdict,row.note,row.tobe,row.action,row.expected,row.evidence,[row.owner,row.due].filter(Boolean).join(' / ')]);
       for(const r of data.metrics)rows.push([data.config.title,'KPI',r.metric.name,'',metricValue(r.before,r.metric.unit),metricValue(r.after,r.metric.unit),r.metric.formula,r.change+' · '+r.comparison+(r.goal?' · '+r.goal:''),r.before.source+' / '+r.after.source+' / '+(data.kind||'비교 미정')+' / '+(data.matched||'조건 미확인')+' / '+[data.beforeRef,data.afterRef,data.commonPeriod,data.notes].filter(Boolean).join(' / '),'']);
+      if(exampleMode) for(const [id,title,unit] of data.config.input) rows.push([data.config.title,
+        '가상 원자료 입력',title+' ('+unit+')','',read('field-metric-'+key,'before-'+id),read('field-metric-'+key,'after-'+id),'','','가설 시나리오·동일 비교조건 가정','']);
       for(const sample of data.samples)rows.push([data.config.title,'대표 자료',sample.title,'',sample.fields.map(([k,v])=>k+' · '+v).join(' / '),'','','','','']);
     }
-    const text='\uFEFF'+rows.map(row=>row.map(escCsv).join(',')).join('\r\n');
+    const exported=exampleMode ? rows.map((row,index)=>[index===0?'자료 구분':'가상 예시 (실제 실적 아님)',...row]) : rows;
+    const text='\uFEFF'+exported.map(row=>row.map(escCsv).join(',')).join('\r\n');
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
-    link.download='위딘_5개기술_ASIS_TOBE_개선효과_자동분석.csv';link.click();
+    link.download=exampleMode?'위딘_가상예시_5개기술_자동분석.csv':'위딘_5개기술_ASIS_TOBE_개선효과_자동분석.csv';link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   }
 
@@ -397,6 +485,7 @@
     for(const data of values) {
       for(const element of document.querySelectorAll('[data-analysis-inline="'+data.key+'"]'))renderInline(element,data);
       for(const element of document.querySelectorAll('[data-analysis-detail="'+data.key+'"]'))renderDetail(element,data);
+      for(const element of document.querySelectorAll('[data-example-input="'+data.key+'"]'))renderExampleInput(element,data);
     }
   }
   document.querySelector('[data-analysis-export]')?.addEventListener('click',exportAnalysis);
