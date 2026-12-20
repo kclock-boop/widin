@@ -1,0 +1,60 @@
+.robot-business-plan .work-cover-actions { max-width: 345px; }
+.robot-business-plan .work-links a { max-width: 100%; white-space: normal; }
+.business-summary article small { color: #526f83; font-size: 12px; display: block; }
+.business-summary article strong { color: #1c506c; font-size: 22px; }
+.business-scope-table { min-width: 780px; }
+.business-scope-table th:first-child { min-width: 104px; }
+.business-scope-table th:nth-child(2) { min-width: 155px; }
+.business-scope-table td p, .business-vendor-table td p { margin: 4px 0; overflow-wrap: anywhere; }
+.business-scope-table td small, .business-vendor-table td small { display: block; color: #4e7184; line-height: 1.6; font-size: 12px; }
+.business-select-label { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: #294d65; font-weight: 800; }
+.business-select-label input { width: 17px; height: 17px; accent-color: #147568; flex-shrink: 0; }
+.business-select-label input:disabled { opacity: .55; }
+.business-vendor-summary { min-width: 690px; }
+.business-vendor-table { min-width: 860px; }
+.business-vendor-table th:first-child { min-width: 145px; }
+.business-vendor-table td:nth-child(2) { min-width: 185px; }
+.business-vendor-table td:nth-child(3) { min-width: 140px; }
+.business-vendor-table td:nth-child(4) { min-width: 115px; }
+.business-vendor-table td strong { color: #205d55; }
+.business-vendor-panel > summary .robot-priority-tag { flex-shrink: 0; }
+.business-inputs textarea { min-height: 80px; }
+.business-document-heading {
+  border: 1px solid #c2d7e3;
+  background: #edf5f8;
+  border-radius: 10px;
+  padding: 18px;
+  margin: 13px 0;
+}
+.business-document-heading small { color: #426c81; font-weight: 850; }
+.business-document-heading h2 { color: #183f5e; font-size: clamp(21px,2.7vw,29px); margin: 8px 0; overflow-wrap: anywhere; }
+.business-document-heading p { color: #345568; font-size: 13px; margin: 0; }
+.business-document-section { margin: 18px 0; scroll-margin-top: 12px; min-width: 0; }
+.business-document-section h3 { color: #205b75; font-size: 17px; border-bottom: 1px solid #cddde8; margin-bottom: 7px; padding: 0 0 7px; }
+.business-document-paragraph { white-space: pre-wrap; overflow-wrap: anywhere; color: #345568; font-size: 14px; line-height: 1.8; margin: 9px 0; }
+.business-document-table { min-width: 560px; }
+.business-document-table td { white-space: pre-wrap; overflow-wrap: anywhere; }
+.business-document-table tbody th { min-width: 150px; }
+.business-docs-table { min-width: 650px; }
+.business-docs-table input, .business-docs-table select {
+  font: inherit; color: #183f5e; font-size: 12px; width: 100%; min-width: 132px; min-height: 35px;
+  border: 1px solid #bcd0df; border-radius: 6px; padding: 7px; background: #fff;
+}
+.business-docs-table tr.business-optional-doc th { background: #f5f6f7; color: #576d7b; }
+@media (max-width: 650px) {
+  .robot-business-plan .work-cover-actions { max-width: 100%; }
+  .business-vendor-panel > summary { flex-wrap: wrap; }
+  .business-vendor-panel > summary > span:first-child { flex-basis: 65%; }
+}
+@media print {
+  .robot-business-plan .work-links, .robot-business-plan #supplier-nav { display: none !important; }
+  .business-print-business .work-section:not(#business-plan) { display: none !important; }
+  .business-print-business .robot-execution-notice, .business-print-business main > .work-callout { display: none !important; }
+  .business-print-supplier .work-section:not(#supplier-evaluation) { display: none !important; }
+  .business-print-supplier main > .work-callout { display: none !important; }
+  .robot-business-plan .work-table { min-width: 0; }
+  .robot-business-plan .work-table th, .robot-business-plan .work-table td { min-width: 0; }
+  .robot-business-plan .work-table tr { break-inside: avoid; }
+  .business-document-section h3 { break-after: avoid; }
+  .business-document-paragraph { font-size: 10pt; }
+}

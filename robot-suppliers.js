@@ -6,30 +6,20 @@
   const value = (card, key) => card.querySelector('[data-work-field="' + key + '"]').value;
 
   function readCard(card, group) {
-    const scores = [...card.querySelectorAll("[data-score-field]")].map(field => {
-      const valid = field.value !== "" && field.validity.valid && Number.isFinite(field.valueAsNumber);
-      field.setAttribute("aria-invalid", String(field.validity.badInput || (field.value !== "" && !valid)));
-      return valid ? field.valueAsNumber : null;
-    });
-    const complete = scores.every(score => score !== null);
-    const total = complete ? scores.reduce((sum, score) => sum + score, 0) : null;
-    const qualified = complete && value(card, "lead").trim() !== "" &&
-      value(card, "scope-detail").trim() !== "" &&
-      value(card, "scope") === "동일 신규 범위 및 책임 확인" &&
-      value(card, "poc") === "PoC 기술·안전·품질 통과";
-    return { group, card, scores, complete, total, qualified, rank: null };
+    for (const field of card.querySelectorAll("[data-score-field]")) {
+      const invalid = field.validity.badInput || (field.value !== "" && (!field.validity.valid || !Number.isFinite(field.valueAsNumber)));
+      field.setAttribute("aria-invalid", String(invalid));
+    }
+    const read = key => value(card, key);
+    const result = robotSupplierCore.evaluate(group.dataset.supplierProcess, card.dataset.robotSupplier, read);
+    return { ...result, group, card };
   }
 
   function updateScores() {
     const allResults = [];
     for (const group of groups) {
       const results = [...group.querySelectorAll("[data-robot-supplier]")].map(card => readCard(card, group));
-      const ranked = results.filter(result => result.qualified).sort((a, b) => b.total - a.total);
-      if (ranked.length > 1) {
-        ranked.forEach((result, index) => {
-          result.rank = index && result.total === ranked[index - 1].total ? ranked[index - 1].rank : index + 1;
-        });
-      }
+      const ranked = robotSupplierCore.rankGroup(results);
       for (const result of results) {
         const output = result.card.querySelector("[data-supplier-total]");
         const status = result.card.querySelector("[data-supplier-rank]");
