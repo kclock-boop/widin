@@ -391,6 +391,7 @@
     }
     const links=add(parent,'div',null,'work-links');
     if (exampleMode) link(links,'가상 현장진단 입력 예시 다시 보기','#example-input-'+data.key);
+    if (exampleMode) link(links,'가상 개선 실행계획서·단계별 구축방안','execution-examples.html#plan-'+data.key);
     link(links,exampleMode?'실제 현장진단 작성(별도 기록)':'현장진단 원본 입력','field-diagnosis.html#field-'+data.key);
     link(links,exampleMode?'실제 개선효과 원자료 입력(별도 기록)':'개선효과 원자료 입력','field-diagnosis.html#metrics-'+data.key);
     link(links,'기업 요청·개선과제 수정','workbench.html#request-'+data.key);
@@ -454,6 +455,131 @@
     link(controls,'이 예시의 AS-IS / TO-BE·자동 계산 결과 ↓','#analysis-'+data.key);
   }
 
+  const executionWindows = ['착수~2개월', '2~4개월', '4~7개월', '7개월 이후'];
+
+  function executionEvidence(data, refs) {
+    return refs.map(index=>{
+      const row=data.rows[index-1];
+      return String(index).padStart(2,'0')+' '+row.title+' · '+row.verdict;
+    });
+  }
+
+  function executionTable(parent,headers,rows,cls) {
+    const wrap=add(parent,'div',null,'analysis-table-wrap');
+    const table=add(wrap,'table',null,'work-table '+cls);
+    const head=add(add(table,'thead'),'tr');
+    for(const label of headers) {
+      const th=add(head,'th',label);th.scope='col';
+    }
+    const body=add(table,'tbody');
+    for(const row of rows) {
+      const tr=add(body,'tr');
+      row.forEach((value,index)=>{
+        const cell=add(tr,index===0?'th':'td',null);
+        if(index===0)cell.scope='row';
+        if(Array.isArray(value)) {
+          for(const item of value)add(cell,'p',item);
+        } else add(cell,'p',value);
+      });
+    }
+    return table;
+  }
+
+  function renderExecutionOverview(parent,values) {
+    parent.replaceChildren();
+    add(parent,'h3','5개 분야 가상 실행계획과 목표 KPI');
+    const table=executionTable(parent,['기술 분야/문서','개선 실행과제','구축 단계','KPI 기준 → 가상 목표'],
+      values.map(data=>{
+        const plan=widinExecutionPlans[data.key];
+        return [[data.config.title,plan.code],plan.tasks.length+'개 실행과제',plan.phases.length+'개 구축 단계',
+          data.metrics.map(result=>result.metric.name+' · '+metricValue(result.before,result.metric.unit)+' → '+metricValue(result.after,result.metric.unit))];
+      }),'execution-overview-table');
+    [...table.querySelectorAll('tbody th')].forEach((cell,index)=>{
+      link(cell,'분야별 실행계획서 보기','#plan-'+values[index].key);
+    });
+  }
+
+  function renderExecution(parent,data,plan) {
+    parent.replaceChildren();
+    const doc=add(parent,'div',null,'execution-document');
+    add(doc,'strong',plan.name);
+    add(doc,'p','문서번호 '+plan.code+' · Rev.0 가상 작성안 · 기업 승인 미확정');
+    add(doc,'p','적용 범위 · '+plan.scope);
+    add(doc,'p','개선 목적 · '+plan.objective);
+    link(doc,'작성 근거: 5개 기술 가상 현장진단 및 자동분석','analysis-examples.html#analysis-'+data.key);
+    add(parent,'h3','1. 가상 현장진단에서 도출된 AS-IS / TO-BE');
+    add(parent,'p',statusLine(data),'analysis-status-line');
+    renderSummary(parent,data,true);
+    add(parent,'h3','2. 개선목표 및 KPI 검증 기준');
+    add(parent,'p','예시의 가설 시나리오 자동 산출값을 개선목표의 협의 출발점으로 활용합니다. 실제 PoC에서는 기준기간·품목군·설비·분모 및 수용조건을 다시 확정합니다.','work-muted');
+    renderMetrics(parent,data);
+
+    add(parent,'h3','3. 개선 실행계획 · 진단 근거 연결');
+    add(parent,'p','회차는 기존 12회차 컨설팅 계획의 검토 시기를 기준으로 제안했습니다. 구축 시기와 실제 담당자는 기업 내부 승인 후 결정합니다.','work-muted');
+    executionTable(parent,['과제 ID·실행과제','가상 현장진단 근거','실행 방법','담당 역할·시기','산출물·완료 검증'],
+      plan.tasks.map(([id,title,refs,when,owner,action,output,gate])=>[
+        [id,title],executionEvidence(data,refs),action,[owner,when],['산출물 · '+output,'검증 · '+gate]
+      ]),'execution-task-table');
+
+    add(parent,'h3','4. 단계별 구축방안 및 정보 흐름');
+    const flow=add(parent,'div',null,'execution-flow');
+    plan.path.forEach(([title,description])=>{
+      const node=add(flow,'article',null,'execution-node');
+      add(node,'strong',title); add(node,'small',description);
+    });
+    add(parent,'p','기존 ERP/MES/POP와 현장 승인 기반의 단계적 연계를 전제로 합니다. 다음은 해당 분야의 구축 승인·착수 이후 예시 구간이며, 실제 일정은 PoC 결과와 계약 범위에 따라 확정합니다.','work-muted');
+    executionTable(parent,['단계·예시 구간','목표 및 구축 작업','핵심 기능·데이터','다음 단계 진입 검증'],
+      plan.phases.map(([id,title,stage,work,functions,gate],index)=>[
+        [id+'단계 · '+title,stage+' / '+executionWindows[index]],work,functions,gate
+      ]),'execution-phase-table');
+
+    add(parent,'h3','5. 투자·운영 및 검수 유의사항');
+    const guard=add(parent,'div',null,'analysis-method');
+    add(guard,'strong','투자 범위 및 총소유비용 검토');
+    add(guard,'p',plan.investment);
+    const list=add(guard,'ul');
+    plan.risks.forEach(risk=>add(list,'li',risk));
+    const links=add(parent,'div',null,'work-links execution-controls');
+    link(links,'가상 입력 및 자동분석 세부 근거','analysis-examples.html#example-'+data.key);
+    link(links,'분야별 국내 공급사 후보·평가','index.html#suppliers-'+data.key);
+    const csv=add(links,'button','이 분야 실행계획 CSV 저장','button outline');
+    csv.type='button';
+    csv.addEventListener('click',()=>exportExecution(data.key));
+    const print=add(links,'button','이 분야 인쇄 / PDF','button outline');
+    print.type='button';
+    print.addEventListener('click',()=>{
+      const section=parent.closest('.execution-domain');
+      section.classList.add('execution-print-selected');
+      document.body.classList.add('execution-print-only');
+      try { window.print(); } finally {
+        section.classList.remove('execution-print-selected');
+        document.body.classList.remove('execution-print-only');
+      }
+    });
+  }
+
+  function exportExecution(onlyKey) {
+    if(!exampleMode||typeof widinExecutionPlans==='undefined')return;
+    const rows=[['자료 구분','기술 분야','가상 문서번호','구분','과제/단계','제목','연계 진단 근거','실행 또는 구축 방법','담당 역할/예시 시기','산출물·핵심 기능','완료·검증 기준']];
+    for(const key of domains.filter(key=>!onlyKey||key===onlyKey)) {
+      const data=domainData(key);
+      const plan=widinExecutionPlans[key];
+      const common=['가상 작성 예시 (실제 승인·실적 아님)',data.config.title,plan.code];
+      rows.push([...common,'계획 개요','',plan.name,plan.scope,plan.objective,'가상 역할·협의 예정',data.config.source,'기업 내부 승인 후 실제 범위 확정']);
+      for (const result of data.metrics) rows.push([...common,'가상 KPI','',result.metric.name,result.metric.formula,
+        metricValue(result.before,result.metric.unit)+' → '+metricValue(result.after,result.metric.unit),'가설 시나리오',result.change,result.comparison+' '+result.goal]);
+      for(const [id,title,refs,when,owner,action,output,gate] of plan.tasks)rows.push([...common,'개선 실행과제',id,title,
+        executionEvidence(data,refs).join(' / '),action,owner+' / '+when,output,gate]);
+      for(const [id,title,stage,work,functions,gate] of plan.phases)rows.push([...common,'구축단계',id,title,'',work,stage+' / '+executionWindows[Number(id)-1],functions,gate]);
+      rows.push([...common,'투자·운영','', '투자/TCO 및 위험', '', plan.investment,'',plan.path.map(([title,description])=>title+' · '+description).join(' → '),plan.risks.join(' / ')]);
+    }
+    const csv='\uFEFF'+rows.map(row=>row.map(escCsv).join(',')).join('\r\n');
+    const download=document.createElement('a');
+    download.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    download.download='위딘_가상예시_'+(onlyKey?onlyKey.toUpperCase()+'_':'')+'개선실행계획서_단계별구축방안.csv';
+    download.click(); setTimeout(()=>URL.revokeObjectURL(download.href),1000);
+  }
+
   function escCsv(value) {
     const text=String(value ?? '');
     return '"'+(/^[\s]*[=+\-@]/u.test(text)?"'"+text:text).replaceAll('"','""')+'"';
@@ -478,10 +604,15 @@
   }
 
   function update() {
-    const hasAnalysis=document.querySelector('[data-analysis-overview],[data-analysis-inline],[data-analysis-detail]');
+    const hasAnalysis=document.querySelector('[data-analysis-overview],[data-analysis-inline],[data-analysis-detail],[data-execution-plan]');
     if(!hasAnalysis)return;
     const values=domains.map(domainData);
     for(const overview of document.querySelectorAll('[data-analysis-overview]'))renderOverview(overview,values);
+    if(exampleMode && typeof widinExecutionPlans!=='undefined') {
+      for(const overview of document.querySelectorAll('[data-execution-overview]'))renderExecutionOverview(overview,values);
+      for(const data of values) for(const parent of document.querySelectorAll('[data-execution-plan="'+data.key+'"]'))
+        renderExecution(parent,data,widinExecutionPlans[data.key]);
+    }
     for(const data of values) {
       for(const element of document.querySelectorAll('[data-analysis-inline="'+data.key+'"]'))renderInline(element,data);
       for(const element of document.querySelectorAll('[data-analysis-detail="'+data.key+'"]'))renderDetail(element,data);
@@ -489,6 +620,11 @@
     }
   }
   document.querySelector('[data-analysis-export]')?.addEventListener('click',exportAnalysis);
+  document.querySelector('[data-execution-export]')?.addEventListener('click',()=>exportExecution());
+  window.addEventListener('afterprint',()=>{
+    document.body.classList.remove('execution-print-only');
+    document.querySelectorAll('.execution-print-selected').forEach(section=>section.classList.remove('execution-print-selected'));
+  });
   document.querySelector('[data-analysis-print]')?.addEventListener('click',()=>window.print());
   document.addEventListener('input',event=>{if(event.target.matches('[data-work-field]'))update();});
   window.addEventListener('pageshow',update);

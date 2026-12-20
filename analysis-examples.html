@@ -4,42 +4,42 @@
 <meta name="description" content="㈜위딘 5개 기술 분야 가상의 현장진단 입력 및 AS-IS TO-BE 자동 분석 예시">
 <title>가상 현장진단·자동분석 예시 | ㈜위딘</title>
 <link rel="stylesheet" href="styles.css?v=widin-field-diagnosis">
-<link rel="stylesheet" href="consulting-workspace.css?v=5">
+<link rel="stylesheet" href="consulting-workspace.css?v=6">
 <script src="interview-data.js?v=1" defer></script>
 <script src="analysis-data.js?v=1" defer></script>
 <script src="analysis-example-data.js?v=1" defer></script>
-<script src="analysis.js?v=2" defer></script>
+<script src="analysis.js?v=3" defer></script>
 </head>
 <body class="consulting-workspace analysis-workspace example-workspace" data-analysis-example>
-<header class="work-navbar" id="top"><div class="work-wrap"><a class="work-brand" href="index.html"><img src="assets/widin-logo.png" width="211" height="92" alt="WIDIN"><strong>㈜위딘</strong><span>스마트공장 컨설팅</span></a><nav aria-label="관련 컨설팅 자료"><a href="index.html">1차 킥오프</a><a href="field-diagnosis.html">실제 현장진단</a><a href="proposal-analysis.html">실제 자동분석</a><a href="analysis-examples.html" aria-current="page">가상 작성 예시</a><a href="workbench.html#requirements">기업 요청사항</a></nav></div></header>
+<header class="work-navbar" id="top"><div class="work-wrap"><a class="work-brand" href="index.html"><img src="assets/widin-logo.png" width="211" height="92" alt="WIDIN"><strong>㈜위딘</strong><span>스마트공장 컨설팅</span></a><nav aria-label="관련 컨설팅 자료"><a href="index.html">1차 킥오프</a><a href="field-diagnosis.html">실제 현장진단</a><a href="proposal-analysis.html">실제 자동분석</a><a href="analysis-examples.html" aria-current="page">가상 작성 예시</a><a href="execution-examples.html">개선 실행계획서 예시</a><a href="workbench.html#requirements">기업 요청사항</a></nav></div></header>
 <main class="work-wrap">
 <header class="work-cover example-cover"><div><p class="work-eyebrow">2026년 경남형 스마트공장 컨설팅지원사업 · 작성 방법 안내</p><h1>가상 현장진단 및 자동분석 예시</h1><p>5개 기술 분야 · 현장진단 결과 입력 → AS-IS / TO-BE → 개선효과 산출</p><small>컨설턴트 박장현 · 강사회 / 1차 회의 활용 예시</small></div><div class="work-cover-actions"><span class="example-badge">교육용 가상 예시</span><button type="button" class="button primary" data-analysis-export>가상 분석 예시 CSV 저장</button><button type="button" class="button outline" data-analysis-print>인쇄 / PDF</button></div></header>
-<div class="example-warning"><strong>가상의 데이터 및 작성 예시</strong><p>모든 구체적인 품번·LOT·현장 진단 결과·판정·측정값·담당 역할·기한은 기능 설명을 위한 가상 시나리오입니다. 실제 위딘 현황·실적·기업 승인 내용과 별개이며 이 페이지의 예시는 실제 현장진단 또는 브라우저 저장 기록에 자동 반영되지 않습니다.</p><div class="work-links"><a href="field-diagnosis.html">실제 1차 현장진단 입력</a><a href="proposal-analysis.html">실제 기록 자동 분석</a></div></div>
+<div class="example-warning"><strong>가상의 데이터 및 작성 예시</strong><p>모든 구체적인 품번·LOT·현장 진단 결과·판정·측정값·담당 역할·기한은 기능 설명을 위한 가상 시나리오입니다. 실제 위딘 현황·실적·기업 승인 내용과 별개이며 이 페이지의 예시는 실제 현장진단 또는 브라우저 저장 기록에 자동 반영되지 않습니다.</p><div class="work-links"><a href="field-diagnosis.html">실제 1차 현장진단 입력</a><a href="proposal-analysis.html">실제 기록 자동 분석</a><a class="button primary" href="execution-examples.html">가상 개선 실행계획서·단계별 구축방안 →</a></div></div>
 <nav class="work-jump" aria-label="가상 예시 분야 이동"><a href="#overview">가상 입력·분석 전체</a><a href="#example-aps">APS 생산계획·납기</a><a href="#example-ai">AI 품질관리</a><a href="#example-pdm">예지보전·설비관리</a><a href="#example-amr">AMR 공정물류</a><a href="#example-twin">디지털트윈·통합 최적화</a></nav>
 <section class="work-section" id="overview"><header class="work-section-heading"><div><h2>5개 분야 가상 입력·자동 산출 개요</h2><p>신청서 목표 근거와 가상의 현장진단 40개 항목·원자료 실적을 자동 계산합니다.</p></div><span class="example-badge">가상 자료</span></header><div class="work-callout"><strong>신청서의 실제 컨설팅 목표를 활용한 학습</strong><p>납기·생산성, AI 품질관리(목표 불량률 0.2%p 감소), 예지보전, 공정물류 안전 및 디지털트윈 기반 자율형공장 로드맵을 실제 신청서의 목표로 사용합니다. 각 분야의 입력과 개선값은 모두 가정된 비교 시나리오입니다.</p><p><a href="assets/consulting-application.pdf#page=5" target="_blank" rel="noopener">신청서 개선목표 원문</a></p></div><div data-analysis-overview></div></section>
 <section class="work-section example-domain" id="example-aps">
 <header class="work-section-heading"><div><h2>01 APS 생산계획·납기 <span class="example-badge">가상 예시</span></h2><p>8개 현장진단 결과 입력 및 동일 자동분석 로직의 산출 예시</p></div></header>
-<div class="work-links example-jumps"><a href="#example-input-aps">현장진단 결과 입력 예시 ↓</a><a href="#analysis-aps">AS-IS / TO-BE·개선효과 예시 ↓</a></div>
+<div class="work-links example-jumps"><a href="#example-input-aps">현장진단 결과 입력 예시 ↓</a><a href="#analysis-aps">AS-IS / TO-BE·개선효과 예시 ↓</a><a href="execution-examples.html#plan-aps">개선 실행계획·구축방안 예시 →</a></div>
 <div id="example-input-aps" class="example-input-block" data-example-input="aps"></div>
 <div id="analysis-aps" class="example-analysis-block"><header class="work-section-heading"><div><h3>자동분석 결과 예시</h3><p>위 가상 입력값을 실제 자동분석 화면과 동일한 산식·판정 기준으로 계산합니다.</p></div><span class="example-badge">가상 산출값</span></header><div data-analysis-detail="aps"></div></div>
 </section><section class="work-section example-domain" id="example-ai">
 <header class="work-section-heading"><div><h2>02 AI 품질관리 <span class="example-badge">가상 예시</span></h2><p>8개 현장진단 결과 입력 및 동일 자동분석 로직의 산출 예시</p></div></header>
-<div class="work-links example-jumps"><a href="#example-input-ai">현장진단 결과 입력 예시 ↓</a><a href="#analysis-ai">AS-IS / TO-BE·개선효과 예시 ↓</a></div>
+<div class="work-links example-jumps"><a href="#example-input-ai">현장진단 결과 입력 예시 ↓</a><a href="#analysis-ai">AS-IS / TO-BE·개선효과 예시 ↓</a><a href="execution-examples.html#plan-ai">개선 실행계획·구축방안 예시 →</a></div>
 <div id="example-input-ai" class="example-input-block" data-example-input="ai"></div>
 <div id="analysis-ai" class="example-analysis-block"><header class="work-section-heading"><div><h3>자동분석 결과 예시</h3><p>위 가상 입력값을 실제 자동분석 화면과 동일한 산식·판정 기준으로 계산합니다.</p></div><span class="example-badge">가상 산출값</span></header><div data-analysis-detail="ai"></div></div>
 </section><section class="work-section example-domain" id="example-pdm">
 <header class="work-section-heading"><div><h2>03 예지보전·설비관리 <span class="example-badge">가상 예시</span></h2><p>8개 현장진단 결과 입력 및 동일 자동분석 로직의 산출 예시</p></div></header>
-<div class="work-links example-jumps"><a href="#example-input-pdm">현장진단 결과 입력 예시 ↓</a><a href="#analysis-pdm">AS-IS / TO-BE·개선효과 예시 ↓</a></div>
+<div class="work-links example-jumps"><a href="#example-input-pdm">현장진단 결과 입력 예시 ↓</a><a href="#analysis-pdm">AS-IS / TO-BE·개선효과 예시 ↓</a><a href="execution-examples.html#plan-pdm">개선 실행계획·구축방안 예시 →</a></div>
 <div id="example-input-pdm" class="example-input-block" data-example-input="pdm"></div>
 <div id="analysis-pdm" class="example-analysis-block"><header class="work-section-heading"><div><h3>자동분석 결과 예시</h3><p>위 가상 입력값을 실제 자동분석 화면과 동일한 산식·판정 기준으로 계산합니다.</p></div><span class="example-badge">가상 산출값</span></header><div data-analysis-detail="pdm"></div></div>
 </section><section class="work-section example-domain" id="example-amr">
 <header class="work-section-heading"><div><h2>04 AMR 공정물류 <span class="example-badge">가상 예시</span></h2><p>8개 현장진단 결과 입력 및 동일 자동분석 로직의 산출 예시</p></div></header>
-<div class="work-links example-jumps"><a href="#example-input-amr">현장진단 결과 입력 예시 ↓</a><a href="#analysis-amr">AS-IS / TO-BE·개선효과 예시 ↓</a></div>
+<div class="work-links example-jumps"><a href="#example-input-amr">현장진단 결과 입력 예시 ↓</a><a href="#analysis-amr">AS-IS / TO-BE·개선효과 예시 ↓</a><a href="execution-examples.html#plan-amr">개선 실행계획·구축방안 예시 →</a></div>
 <div id="example-input-amr" class="example-input-block" data-example-input="amr"></div>
 <div id="analysis-amr" class="example-analysis-block"><header class="work-section-heading"><div><h3>자동분석 결과 예시</h3><p>위 가상 입력값을 실제 자동분석 화면과 동일한 산식·판정 기준으로 계산합니다.</p></div><span class="example-badge">가상 산출값</span></header><div data-analysis-detail="amr"></div></div>
 </section><section class="work-section example-domain" id="example-twin">
 <header class="work-section-heading"><div><h2>05 디지털트윈·통합 최적화 <span class="example-badge">가상 예시</span></h2><p>8개 현장진단 결과 입력 및 동일 자동분석 로직의 산출 예시</p></div></header>
-<div class="work-links example-jumps"><a href="#example-input-twin">현장진단 결과 입력 예시 ↓</a><a href="#analysis-twin">AS-IS / TO-BE·개선효과 예시 ↓</a></div>
+<div class="work-links example-jumps"><a href="#example-input-twin">현장진단 결과 입력 예시 ↓</a><a href="#analysis-twin">AS-IS / TO-BE·개선효과 예시 ↓</a><a href="execution-examples.html#plan-twin">개선 실행계획·구축방안 예시 →</a></div>
 <div id="example-input-twin" class="example-input-block" data-example-input="twin"></div>
 <div id="analysis-twin" class="example-analysis-block"><header class="work-section-heading"><div><h3>자동분석 결과 예시</h3><p>위 가상 입력값을 실제 자동분석 화면과 동일한 산식·판정 기준으로 계산합니다.</p></div><span class="example-badge">가상 산출값</span></header><div data-analysis-detail="twin"></div></div>
 </section>
