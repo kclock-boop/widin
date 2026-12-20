@@ -4,14 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="위딘 12회차 실제 컨설팅 수행결과의 수행일지·회차별 및 누적 결과보고서 자동작성">
+  <link rel="preload" as="image" href="assets/widin-headquarters.jpg">
   <title>수행일지·컨설팅 결과보고서 자동작성 | ㈜위딘</title>
   <link rel="stylesheet" href="styles.css?v=widin-kickoff-review">
   <link rel="stylesheet" href="consulting-workspace.css?v=report">
   <link rel="stylesheet" href="consulting-report.css?v=all-example">
+  <link rel="stylesheet" href="consulting-executive.css?v=1">
   <script src="consulting-report-example-data.js?v=1" defer></script>
   <script src="consulting-report-example-all.js?v=1" defer></script>
   <script src="consulting-report-docx.js?v=all-example" defer></script>
-  <script src="consulting-report.js?v=all-example" defer></script>
+  <script src="assets/vendor/pptxgen.bundle.js?v=4.0.1" defer></script>
+  <script src="consulting-executive.js?v=1" defer></script>
+  <script src="consulting-executive-view.js?v=1" defer></script>
+  <script src="consulting-executive-pptx.js?v=1" defer></script>
+  <script src="consulting-report.js?v=executive" defer></script>
 </head>
 <body class="consulting-workspace consulting-report">
   <header class="work-navbar" id="top"><div class="work-wrap">
@@ -33,10 +39,11 @@
       <div class="report-progress" id="report-progress"></div>
       <div class="report-picker">
         <label class="work-field"><span>회차 선택</span><select id="report-round"></select></label>
-        <label class="work-field"><span>작성 문서</span><select id="report-kind"><option value="journal">회차별 수행일지</option><option value="round">회차별 컨설팅 결과보고서</option><option value="cumulative">12회차 누적 컨설팅 결과보고서</option></select></label>
+        <label class="work-field"><span>작성 문서</span><select id="report-kind"><option value="journal">회차별 수행일지</option><option value="round">회차별 컨설팅 결과보고서</option><option value="cumulative">12회차 누적 · 최종 결과보고서</option><option value="presentation">경영진 보고용 발표자료</option></select></label>
         <div class="report-actions">
           <button type="button" class="button primary" id="report-word">Word 문서 저장</button>
           <button type="button" class="button outline" id="report-text">TXT 저장</button>
+          <button type="button" class="button primary" id="report-pptx" hidden>PowerPoint 저장</button>
           <button type="button" class="button outline" id="report-print">인쇄 / PDF</button>
         </div>
       </div>
@@ -49,9 +56,19 @@
       <nav id="example-round-nav" class="work-round-nav" aria-label="가상 수행결과 회차 선택" hidden></nav>
       <h3 id="example-selected-round" hidden></h3>
       <div id="example-fields"></div>
-      <div class="report-actions"><button type="button" class="button outline" id="example-reset">기본 가상 예시로 초기화</button><button type="button" class="button outline" id="example-reset-all" hidden>전체 12회차 초기화</button><button type="button" class="button primary" id="example-journal">수행일지 자동작성 예시 보기</button><button type="button" class="button outline" id="example-report">결과보고서 자동작성 예시 보기</button><button type="button" class="button primary" id="example-cumulative" hidden>누적 최종 결과보고서 예시 보기</button></div>
+      <div class="report-actions"><button type="button" class="button outline" id="example-reset">기본 가상 예시로 초기화</button><button type="button" class="button outline" id="example-reset-all" hidden>전체 12회차 초기화</button><button type="button" class="button primary" id="example-journal">수행일지 자동작성 예시 보기</button><button type="button" class="button outline" id="example-report">결과보고서 자동작성 예시 보기</button><button type="button" class="button primary" id="example-cumulative" hidden>누적 최종 결과보고서 예시 보기</button><button type="button" class="button outline" id="example-presentation" hidden>경영진 발표자료 예시 보기</button></div>
     </details>
     <article id="report-document" class="report-paper" aria-label="자동작성 문서"></article>
+    <section class="executive-view" id="executive-deck" aria-label="자동작성 경영진 보고용 발표자료" hidden>
+      <div class="executive-toolbar" aria-label="슬라이드 조작">
+        <button type="button" class="button outline" id="executive-prev">← 이전</button>
+        <select id="executive-slide-select" aria-label="슬라이드 선택"></select>
+        <output id="executive-counter" aria-live="polite"></output>
+        <button type="button" class="button outline" id="executive-next">다음 →</button>
+        <button type="button" class="button primary" id="executive-fullscreen">전체화면</button>
+      </div>
+      <div id="executive-slides"></div>
+    </section>
   </main>
   <footer class="work-footer"><div class="work-wrap"><a href="journals.html">← 회차별 수행결과 입력</a><a href="#top">맨 위로</a></div></footer>
 </body>

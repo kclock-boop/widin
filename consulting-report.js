@@ -23,6 +23,7 @@
   const roundSelect = document.getElementById("report-round");
   const kindSelect = document.getElementById("report-kind");
   const article = document.getElementById("report-document");
+  const executiveDeck = document.getElementById("executive-deck");
   const state = document.getElementById("report-state");
   const empty = "미입력 / 확인 필요";
   const program = "2026년 경남형 스마트공장 컨설팅 지원사업";
@@ -34,6 +35,7 @@
   const exampleRoundCount = exampleSource.length;
   const exampleNotice = "교육용 가상 예시 · 실제 수행사실 및 제출용 자료 아님";
   let model;
+  let presentationModel;
   let storageAvailable = true;
   let syncExampleInput = () => {};
 
@@ -175,21 +177,23 @@
       period: dates.length ? (dates[0] === dates.at(-1) ? dates[0] : dates[0] + " ~ " + dates.at(-1)) : empty,
       pendingTimes: recorded.length - timed.length };
   }
-  function buildCumulative(records) {
+  function buildCumulative(records, executive) {
     const total = stats(records);
     const finalRecord = records.find(record => record.number === "12" && record.recorded);
-    const complete = total.recorded.length === 12;
+    const complete = executive.coverage.complete;
+    const final = executive.summary;
+    const sourced = (label, entry) => block(label + (entry.value ? " · " + entry.source : ""), entry.value);
     const summary = finalRecord ? [section("2. 최종 종합 결과 및 개선 실행방안",
-      block("최종 주요 내용", topic(finalRecord)),
-      block("종합 진단·우선 구축 방향", finalRecord.values.findings),
-      block("AS-IS (기준 상태)", finalRecord.values["as-is"]),
-      block("TO-BE (최종 개선방향)", finalRecord.values["to-be"]),
-      block(exampleMode ? "최종 가상 PoC·검증 결과 및 근거" : "최종 확인·검증 결과 및 근거", finalRecord.values["verified-effect"]),
-      block("예상 개선효과 및 KPI 목표", finalRecord.values["expected-effect"]),
-      block("공급사·사업 및 경영진 합의", finalRecord.values.actions),
-      block("최종 컨설팅 결과물", finalRecord.values.deliverables),
-      block("단계별 구축 로드맵", finalRecord.values.roadmap),
-      block("미해결 항목 및 인수인계", [finalRecord.values.remaining, finalRecord.values.owner, finalRecord.values.due, finalRecord.values.next].filter(Boolean).join("\n"))
+      sourced("최종 주요 내용", final.topic),
+      sourced("종합 진단·우선 구축 방향", final.findings),
+      sourced("AS-IS (기준 상태)", final.asIs),
+      sourced("TO-BE (최종 개선방향)", final.toBe),
+      sourced(exampleMode ? "최종 가상 PoC·검증 결과 및 근거" : "최종 확인·검증 결과 및 근거", final.verified),
+      sourced("예상 개선효과 및 KPI 목표", final.expected),
+      sourced("공급사·사업 및 경영진 합의", final.decision),
+      sourced("최종 컨설팅 결과물", final.deliverables),
+      sourced("단계별 구축 로드맵", final.roadmap),
+      sourced("미해결 항목", final.remaining), sourced("후속 담당·기한·인수인계", final.followup)
     )] : [];
     const rows = records.map(record => [record.number + "회차", record.title, display(record.values.date),
       record.minutes !== null && validDate(record.values.date) ? durationText(record.minutes) : "미확인",
@@ -212,8 +216,11 @@
         section("1. 컨설팅 개요 및 수행 실적", table([
           ["기업명", "㈜위딘"], ["사업명", program], ["수행계획", "총 12회차"],
           [exampleMode ? "가상 근무일 범위" : "실제 입력된 근무일 범위", total.period], ["기록 입력 회차", total.recorded.length + " / 12회"],
+          ["수행업무·진단 결과 입력 회차", executive.coverage.substantive.length + " / 12회"],
           [exampleMode ? "가상 검토 완료 표시" : "검토·제출 완료 표시", total.reviewed.length + " / 12회"],
           [exampleMode ? "가상 누적 수행시간" : "확인 가능한 누적 근무시간", total.timed.length ? durationText(total.minutes) + " (" + total.timed.length + "회)" : empty],
+          ["기본 기록 확인 필요 회차", executive.coverage.pending.length + " / 12회"],
+          ["사진·서명·산출물 확인 표시", executive.coverage.evidence.map(value => value + "/12회").join(" · ")],
           ["일자·시간 확인 필요", total.pendingTimes + "회 (기록 입력 회차 중)"], [exampleMode ? "가상 기록 미입력 회차" : "실제 기록 미입력 회차", missing || "없음"]
         ]), block("수행 방향", "기존 스마트공장·로봇 활용 수준을 진단하고 공정별 추가 로봇 및 AI 품질·예지보전·APS·AMR·디지털트윈 연계 개선을 검토하는 수행계획입니다.")),
         ...summary,
@@ -303,22 +310,33 @@
     const records = getRecords();
     const record = records[Number(roundSelect.value) - 1];
     const cumulative = kindSelect.value === "cumulative";
-    roundSelect.disabled = exampleMode ? !fullExample : cumulative;
-    model = cumulative ? buildCumulative(records) : kindSelect.value === "round" ? buildRoundReport(record) : buildJournal(record);
-    if (exampleMode) {
+    const presentation = kindSelect.value === "presentation";
+    const total = stats(records);
+    const executive = cumulative || presentation ? window.widinExecutive.build(records,total,exampleMode) : null;
+    roundSelect.disabled = exampleMode ? !fullExample : cumulative || presentation;
+    presentationModel = presentation ? executive : null;
+    model = presentation ? null : cumulative ? buildCumulative(records,executive) : kindSelect.value === "round" ? buildRoundReport(record) : buildJournal(record);
+    if (exampleMode && model) {
       model.title = "[가상 예시] " + model.title;
       model.subtitle = exampleNotice + " · " + model.subtitle;
       model.filename = "가상예시_" + model.filename;
       model.footer = exampleNotice + " · 실제 사진·서명·증빙 없음";
     }
     renderProgress(records);
-    renderDocument(model);
-    const total = stats(records);
-    state.dataset.unready = String(exampleMode || !storageAvailable || (cumulative ? total.recorded.length < 12 : !record.recorded || record.missing.length > 0));
-    state.textContent = exampleMode ? (cumulative ? total.recorded.length + " / 12회차 가상 입력값으로 누적 결과보고서를 자동 작성했습니다." :
+    article.hidden = presentation;
+    executiveDeck.hidden = !presentation;
+    document.body.classList.toggle("executive-mode",presentation);
+    document.getElementById("report-word").hidden = presentation;
+    document.getElementById("report-text").hidden = presentation;
+    document.getElementById("report-pptx").hidden = !presentation;
+    if (presentation) window.widinExecutiveView.render(presentationModel);
+    else renderDocument(model);
+    state.dataset.unready = String(exampleMode || !storageAvailable || ((cumulative || presentation) ? !executive.coverage.complete || executive.coverage.pending.length>0 : !record.recorded || record.missing.length > 0));
+    state.textContent = exampleMode ? ((cumulative || presentation) ? total.recorded.length + " / 12회차 가상 입력값으로 " + (presentation ? "경영진 발표자료를" : "누적 결과보고서를") + " 자동 작성했습니다." :
       record.number + "회차 가상 입력값으로 자동 작성했습니다.") + " 교육용 예시이며 실제 기록·사진·서명으로 사용하지 않습니다." :
       !storageAvailable ? "브라우저 저장 데이터에 접근할 수 없습니다. 입력 페이지에서 기록을 확인하세요." : cumulative ?
-      "실제 기록 입력 " + total.recorded.length + "/12회 · 누적 보고서를 최신 저장값으로 작성했습니다." :
+      "실제 기록 " + total.recorded.length + "/12회 · 수행업무·진단 " + executive.coverage.substantive.length + "/12회 · 최신 저장값으로 결과보고서를 작성했습니다." :
+      presentation ? "수행업무·진단 입력 " + executive.coverage.substantive.length + "/12회 · 경영진 발표자료 " + presentationModel.slides.length + "장 · 입력 근거가 없는 항목은 확인 필요로 표시합니다." :
       record.number + "회차 · " + (record.recorded ? "저장된 실제 수행기록 반영" : "실제 수행기록 미입력") +
       (record.missing.length ? " · 확인 필요: " + record.missing.join(" · ") : " · 기본 기록 항목 입력 완료");
     document.getElementById("report-storage").textContent = exampleMode ? "가상 입력 예시 모드 · 수정값은 이 화면에서만 반영되며 실제 브라우저 저장 기록에 연결되지 않습니다." : storageAvailable ?
@@ -359,7 +377,10 @@
   });
   const initialRound = Number(params.get("round"));
   roundSelect.value = (!exampleMode || fullExample) && initialRound >= 1 && initialRound <= 12 && Number.isInteger(initialRound) ? String(initialRound) : "1";
-  if (exampleMode && !fullExample) kindSelect.querySelector('option[value="cumulative"]').remove();
+  if (exampleMode && !fullExample) {
+    kindSelect.querySelector('option[value="cumulative"]').remove();
+    kindSelect.querySelector('option[value="presentation"]').remove();
+  }
   if (fullExample) kindSelect.value = "cumulative";
   if ([...kindSelect.options].some(option => option.value === params.get("kind"))) kindSelect.value = params.get("kind");
   function updateSelection() {
@@ -405,6 +426,7 @@
       document.getElementById("example-reset").textContent = "선택 회차 가상 예시로 초기화";
       document.getElementById("example-reset-all").hidden = false;
       document.getElementById("example-cumulative").hidden = false;
+      document.getElementById("example-presentation").hidden = false;
       document.getElementById("example-final-link").hidden = false;
       for (const link of notice.querySelectorAll('a[href*="example=1&"]')) {
         link.href = link.href.replace("example=1&", "example=12&");
@@ -485,13 +507,14 @@
       kindSelect.value = kind;
       updateSelection();
       const url = new URL(location.href);
-      url.hash = "report-document";
+      url.hash = kind === "presentation" ? "executive-deck" : "report-document";
       try { history.replaceState(null, "", url); } catch { /* Local-file browsers may restrict URL updates. */ }
-      article.scrollIntoView({ block: "start" });
+      (kind === "presentation" ? executiveDeck : article).scrollIntoView({ block: "start" });
     }
     document.getElementById("example-journal").addEventListener("click", () => showDocument("journal"));
     document.getElementById("example-report").addEventListener("click", () => showDocument("round"));
     document.getElementById("example-cumulative").addEventListener("click", () => showDocument("cumulative"));
+    document.getElementById("example-presentation").addEventListener("click", () => showDocument("presentation"));
     for (const link of notice.querySelectorAll('a[href*="kind="]')) {
       link.addEventListener("click", event => {
         if (link.hidden) return;
@@ -510,19 +533,40 @@
   }
   document.getElementById("report-word").addEventListener("click", () => {
     refresh();
+    if (!model) return;
     download(model.filename + ".docx", window.widinReportDocx.create(model));
   });
   document.getElementById("report-text").addEventListener("click", () => {
     refresh();
+    if (!model) return;
     download(model.filename + ".txt", new Blob(["\ufeff" + plainText(model)], { type: "text/plain;charset=utf-8" }));
   });
-  document.getElementById("report-print").addEventListener("click", () => { refresh(); window.print(); });
-  window.addEventListener("beforeprint", refresh);
+  const pptxButton = document.getElementById("report-pptx");
+  pptxButton.addEventListener("click", async () => {
+    refresh();
+    if (!presentationModel) return;
+    const snapshot = presentationModel;
+    pptxButton.disabled = true;
+    pptxButton.textContent = "PPTX 작성 중…";
+    try {
+      const file = await window.widinExecutivePptx.create(snapshot);
+      download(snapshot.filename + ".pptx",file);
+    } catch (error) {
+      state.dataset.unready = "true";
+      state.textContent = "PowerPoint 작성 중 오류가 발생했습니다. 다시 시도하거나 인쇄/PDF를 사용하세요.";
+      console.error(error);
+    } finally {
+      pptxButton.disabled = false;
+      pptxButton.textContent = "PowerPoint 저장";
+    }
+  });
+  document.getElementById("report-print").addEventListener("click", () => { if (!presentationModel) refresh(); window.print(); });
+  window.addEventListener("beforeprint", () => { if (!presentationModel) refresh(); });
   if (!exampleMode) window.addEventListener("storage", event => { if (event.key === null || event.key.startsWith(prefix)) refresh(); });
   window.addEventListener("pageshow", refresh);
   if (exampleMode) setupExample();
   refresh();
-  if (exampleMode && ["#example-input", "#report-document"].includes(location.hash)) {
+  if ((exampleMode && ["#example-input", "#report-document"].includes(location.hash)) || location.hash === "#executive-deck") {
     requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }));
   }
 })();

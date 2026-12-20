@@ -33,7 +33,7 @@
 .report-example-mode .report-document-footer { color: #8b550f; font-weight: 750; }
 #report-example-link[hidden], #report-all-example-link[hidden], #report-example-notice[hidden], #example-input[hidden],
 #example-round-nav[hidden], #example-selected-round[hidden], #example-final-link[hidden],
-#example-reset-all[hidden], #example-cumulative[hidden] { display: none !important; }
+#example-reset-all[hidden], #example-cumulative[hidden], #example-presentation[hidden] { display: none !important; }
 .report-paper { background: #fff; color: #243d50; border: 1px solid #cbdce7; border-radius: 10px; padding: clamp(18px,4vw,45px); max-width: 980px; margin: 0 auto 22px; min-width: 0; overflow-wrap: anywhere; }
 .report-document-header { border-bottom: 3px solid #235987; padding-bottom: 18px; margin-bottom: 20px; }
 .report-document-header > p { margin: 0 0 7px; color: #4c718a; font-weight: 750; font-size: 13px; }
