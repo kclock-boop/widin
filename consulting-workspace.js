@@ -14,6 +14,7 @@
     ['request-foundation', '공통 데이터 기반'],
   ];
   const stageNames = {
+    material: '초경 소재 입고·검사', pregrind: '소재 전처리·원통/단차 연삭',
     planning: '수주·계획', grinding: 'CNC 연삭', pvd: 'PVD', shipping: '출하',
     honing: '호닝', inspection: '정밀검사', equipment: '설비보전',
     systems: 'IT/OT', cleaning: '세척', logistics: '공정물류',
