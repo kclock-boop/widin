@@ -224,8 +224,29 @@
     }
   }
 
+  function interviewSummary(items) {
+    const answered = items.filter(item => item.querySelector('[data-interview-checked]').checked).length;
+    const states = items.map(item => item.querySelector('[data-interview-evidence]').value);
+    const requested = states.filter(state => state === '요청 완료').length;
+    const reviewed = states.filter(state => state === '자료 확보' || state === '현장 열람').length;
+    return '답변 ' + answered + '/' + items.length + ' · 요청 중 ' + requested +
+      ' · 자료 확인 ' + reviewed + '/' + items.length;
+  }
+
+  function updateInterviews() {
+    const domains = [...document.querySelectorAll('[data-interview-domain]')];
+    if (!domains.length) return;
+    for (const domain of domains) {
+      domain.querySelector('[data-interview-progress]').textContent =
+        interviewSummary([...domain.querySelectorAll('[data-interview-item]')]);
+    }
+    document.querySelector('[data-interview-overall]').textContent =
+      interviewSummary([...document.querySelectorAll('[data-interview-item]')]);
+  }
+
   function update() {
     fields.forEach(updateMirror);
+    updateInterviews();
     updateMetrics();
     updateDurations();
     updateRequests();
@@ -250,7 +271,8 @@
         const labelText = label.querySelector('span:not(.work-print-value)')?.textContent ??
           [...label.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim();
         const value = field.type === 'checkbox' ? (field.checked ? '확인' : '미확인') : field.value;
-        rows.push([title, labelText, value]);
+        const interviewTitle = field.closest('[data-interview-item]')?.querySelector('h5').textContent;
+        rows.push([title, interviewTitle ? interviewTitle + ' · ' + labelText : labelText, value]);
       }
       for (const metric of record.querySelectorAll('[data-metric]')) {
         rows.push([title, metric.querySelector('.work-metric-title strong').textContent + ' 비교 결과',
@@ -259,6 +281,10 @@
       const duration = record.querySelector('[data-duration]');
       if (duration) rows.push([title, '실제 수행시간', duration.textContent]);
     }
+    downloadCsv(rows, filename);
+  }
+
+  function downloadCsv(rows, filename) {
     const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -266,6 +292,24 @@
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
+
+  function exportInterviews() {
+    const rows = [['기술 분야', '구분', '면담 항목', '담당자에게 질문', '요청 자료', '핵심 확인사항',
+      '답변 확인', '자료 상태', '답변·확인 근거', '자료 담당자 / 기한']];
+    for (const domain of document.querySelectorAll('[data-interview-domain]')) {
+      const title = domain.querySelector('.interview-heading h4').textContent.split(' · ')[0];
+      for (const item of domain.querySelectorAll('[data-interview-item]')) {
+        const columns = [...item.querySelectorAll('.interview-columns p')].map(element => element.textContent);
+        rows.push([title, item.dataset.interviewPriority === 'core' ? '우선 질문' : '세부 확인',
+          item.querySelector('h5').textContent, ...columns,
+          item.querySelector('[data-interview-checked]').checked ? '확인' : '미확인',
+          item.querySelector('[data-interview-evidence]').value || '미요청 / 미확인',
+          item.querySelector('textarea').value, item.querySelector('input[type=text]').value]);
+      }
+    }
+    downloadCsv(rows, '위딘_5개기술_면담_자료요청표.csv');
+  }
+  document.querySelector('[data-interview-export]')?.addEventListener('click', exportInterviews);
 
   document.querySelector('[data-work-export]').addEventListener('click', () => {
     const name = document.querySelector('h1').textContent.replace(/[()·/]/g, '').replace(/\s+/g, '_');
@@ -323,6 +367,18 @@
     });
   }
   window.addEventListener('afterprint', clearPrintTarget);
+  function clearInterviewPrint() {
+    document.body.classList.remove('work-interview-print');
+  }
+  document.querySelector('[data-interview-print]')?.addEventListener('click', () => {
+    document.body.classList.add('work-interview-print');
+    try {
+      window.print();
+    } finally {
+      clearInterviewPrint();
+    }
+  });
+  window.addEventListener('afterprint', clearInterviewPrint);
 
 
   restore();

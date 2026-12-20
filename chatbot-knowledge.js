@@ -1,5 +1,6 @@
 const suggestedQuestions = ['수요기업 준비자료는?', 'APS와 물류 자동화는?', '예지보전과 품질 AI는?', '자율형 공장 로드맵은?', '공급사 선정은 언제?', '현장진단 체크리스트는?', '실제 구축 사례는?'];
 const meetingTopics = [
+  { terms: /면담|질문할|상세 질문|자료요청표|자료 요청표|확인 핵심|담당자 질문/iu, paragraphs: ["5개 기술별 8개 항목, 총 40개의 질문·요청 자료·핵심 확인사항을 정리했습니다. 우선 질문 15개를 먼저 검토하고 답변 확인, 자료 확보 상태, 근거, 담당자·기한을 기록합니다."], links: [["5개 기술 심층 면담 및 자료요청", "workbench.html#interview"], ["APS", "workbench.html#interview-aps"], ["AI 품질관리", "workbench.html#interview-ai"], ["예지보전", "workbench.html#interview-pdm"], ["AMR", "workbench.html#interview-amr"], ["디지털트윈", "workbench.html#interview-twin"]] },
   { terms: /수행일지|회의록|일지 작성|회차별 기록/iu, paragraphs: ["1~12회차 수행일지는 예정 업무·산출물과 실제 일자·수행내용·진단 결과·합의 및 증빙을 기록하는 양식입니다. 브라우저 저장, CSV 내려받기, 인쇄를 지원합니다."], links: [["1회차 수행일지", "journals.html#journal-01"], ["12회차 수행일지 전체", "journals.html"]] },
   { terms: /2차 회의|2차 현장진단|차기 회의|후속조치/iu, paragraphs: ["2차 현장진단에서는 1차 확정 결과와 기업 요청을 확인하고 재고형·비재고형 대표 품목의 LOT·작업지시·공정·설비·검사·출고를 대조합니다. 날짜와 실제 범위는 기업 협의로 확정합니다."], links: [["2차 현장진단 회의(안)", "meeting-02.html"]] },
   { terms: /사업계획서|구축 사업계획|2027년 구축계획/iu, paragraphs: ["2027년 구축 사업계획서(안)는 정밀 절삭공구 생산 고도화의 10개 작성 항목과 기업 요청·KPI·범위·견적·사업 요건의 협의 기록을 제공합니다. 사업 유형과 중견기업 자격은 공식 공고로 확인합니다."], links: [["2027년 스마트공장 구축 사업계획서(안)", "workbench.html#business-plan"]] },
