@@ -26,6 +26,10 @@
   const state = document.getElementById("report-state");
   const empty = "미입력 / 확인 필요";
   const program = "2026년 경남형 스마트공장 컨설팅 지원사업";
+  const params = new URLSearchParams(location.search);
+  const exampleMode = params.get("example") === "1";
+  const exampleValues = exampleMode ? { ...window.widinConsultingExample.values } : null;
+  const exampleNotice = "교육용 가상 예시 · 실제 수행사실 및 제출용 자료 아님";
   let model;
   let storageAvailable = true;
 
@@ -48,8 +52,11 @@
       const number = formatNumber(index + 1);
       const values = {};
       for (const field of fields) {
-        try { values[field] = (localStorage.getItem(prefix + "journal-" + number + ":" + field) || "").trim(); }
-        catch { storageAvailable = false; values[field] = ""; }
+        if (exampleMode) values[field] = index === 0 ? (exampleValues[field] || "").trim() : "";
+        else {
+          try { values[field] = (localStorage.getItem(prefix + "journal-" + number + ":" + field) || "").trim(); }
+          catch { storageAvailable = false; values[field] = ""; }
+        }
       }
       const actual = fields.filter(field => !["state", "photo", "signature", "attachment"].includes(field));
       const recorded = actual.some(field => values[field]) || ["photo", "signature", "attachment"].some(field => values[field] === "1");
@@ -232,7 +239,7 @@
     article.replaceChildren();
     const heading = document.createElement("header");
     heading.className = "report-document-header";
-    appendText(heading, "p", "WIDIN · 컨설팅 수행기록");
+    appendText(heading, "p", exampleMode ? "WIDIN · 교육용 가상 수행기록" : "WIDIN · 컨설팅 수행기록");
     appendText(heading, "h2", documentModel.title);
     appendText(heading, "small", documentModel.subtitle);
     article.append(heading);
@@ -252,16 +259,16 @@
       }
       article.append(element);
     }
-    appendText(article, "footer", "자동작성 검토용 초안 · 실제 입력 및 증빙 기준 · 제출 전 확인", "report-document-footer");
+    appendText(article, "footer", documentModel.footer || "자동작성 검토용 초안 · 실제 입력 및 증빙 기준 · 제출 전 확인", "report-document-footer");
   }
   function renderProgress(records) {
     const total = stats(records);
     const element = document.getElementById("report-progress");
     element.replaceChildren();
     const values = [
-      ["기록 입력", total.recorded.length + " / 12회"],
-      ["검토·제출 표시", total.reviewed.length + " / 12회"],
-      ["누적 확인 시간", total.timed.length ? durationText(total.minutes) : "미기재"],
+      [exampleMode ? "가상 입력 회차" : "기록 입력", exampleMode ? total.recorded.length + " / 1회" : total.recorded.length + " / 12회"],
+      [exampleMode ? "가상 검토·제출 표시" : "검토·제출 표시", exampleMode ? total.reviewed.length + " / 1회" : total.reviewed.length + " / 12회"],
+      [exampleMode ? "가상 수행시간" : "누적 확인 시간", total.timed.length ? durationText(total.minutes) : "미기재"],
       ["일자·시간 확인 필요", total.pendingTimes + "회"]
     ];
     for (const [label, value] of values) {
@@ -275,20 +282,27 @@
     const records = getRecords();
     const record = records[Number(roundSelect.value) - 1];
     const cumulative = kindSelect.value === "cumulative";
-    roundSelect.disabled = cumulative;
+    roundSelect.disabled = cumulative || exampleMode;
     model = cumulative ? buildCumulative(records) : kindSelect.value === "round" ? buildRoundReport(record) : buildJournal(record);
+    if (exampleMode) {
+      model.title = "[가상 예시] " + model.title;
+      model.subtitle = exampleNotice + " · " + model.subtitle;
+      model.filename = "가상예시_" + model.filename;
+      model.footer = exampleNotice + " · 실제 사진·서명·증빙 없음";
+    }
     renderProgress(records);
     renderDocument(model);
     const total = stats(records);
-    state.dataset.unready = String(!storageAvailable || (cumulative ? total.recorded.length < 12 : !record.recorded || record.missing.length > 0));
-    state.textContent = !storageAvailable ? "브라우저 저장 데이터에 접근할 수 없습니다. 입력 페이지에서 기록을 확인하세요." : cumulative ?
+    state.dataset.unready = String(exampleMode || !storageAvailable || (cumulative ? total.recorded.length < 12 : !record.recorded || record.missing.length > 0));
+    state.textContent = exampleMode ? "01회차 가상 입력값으로 자동 작성했습니다. 교육용 예시이며 실제 기록·사진·서명으로 사용하지 않습니다." :
+      !storageAvailable ? "브라우저 저장 데이터에 접근할 수 없습니다. 입력 페이지에서 기록을 확인하세요." : cumulative ?
       "실제 기록 입력 " + total.recorded.length + "/12회 · 누적 보고서를 최신 저장값으로 작성했습니다." :
       record.number + "회차 · " + (record.recorded ? "저장된 실제 수행기록 반영" : "실제 수행기록 미입력") +
       (record.missing.length ? " · 확인 필요: " + record.missing.join(" · ") : " · 기본 기록 항목 입력 완료");
-    document.getElementById("report-storage").textContent = storageAvailable ?
+    document.getElementById("report-storage").textContent = exampleMode ? "가상 입력 예시 모드 · 수정값은 이 화면에서만 반영되며 실제 브라우저 저장 기록에 연결되지 않습니다." : storageAvailable ?
       "현재 브라우저에 저장된 입력을 반영했습니다. 편집하려면 수행결과 입력 페이지에서 수정하세요." :
       "브라우저 저장소를 사용할 수 없습니다. 입력 자료를 확인한 뒤 다시 열어주세요.";
-    document.getElementById("edit-round").href = "journals.html#result-input-" + record.number;
+    document.getElementById("edit-round").href = exampleMode ? "#example-input" : "journals.html#result-input-" + record.number;
   }
   function plainText(documentModel) {
     const lines = [documentModel.title, documentModel.subtitle, ""];
@@ -302,6 +316,7 @@
       }
       lines.push("");
     }
+    if (documentModel.footer) lines.push(documentModel.footer);
     return lines.join("\r\n");
   }
   function download(filename, blob) {
@@ -314,16 +329,16 @@
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  titles.forEach((title, i) => {
+  (exampleMode ? titles.slice(0, 1) : titles).forEach((title, i) => {
     const option = document.createElement("option");
     option.value = String(i + 1);
     option.textContent = formatNumber(i + 1) + "회차 · " + title;
     roundSelect.append(option);
   });
-  const params = new URLSearchParams(location.search);
   const initialRound = Number(params.get("round"));
-  roundSelect.value = initialRound >= 1 && initialRound <= 12 && Number.isInteger(initialRound) ? String(initialRound) : "1";
-  if (["journal", "round", "cumulative"].includes(params.get("kind"))) kindSelect.value = params.get("kind");
+  roundSelect.value = !exampleMode && initialRound >= 1 && initialRound <= 12 && Number.isInteger(initialRound) ? String(initialRound) : "1";
+  if (exampleMode) kindSelect.querySelector('option[value="cumulative"]').remove();
+  if ([...kindSelect.options].some(option => option.value === params.get("kind"))) kindSelect.value = params.get("kind");
   function updateSelection() {
     const url = new URL(location.href);
     url.searchParams.set("round", roundSelect.value);
@@ -333,6 +348,86 @@
   }
   roundSelect.addEventListener("change", updateSelection);
   kindSelect.addEventListener("change", updateSelection);
+  function setupExample() {
+    document.body.classList.add("report-example-mode");
+    document.title = "1회차 가상 수행일지·결과보고서 예시 | ㈜위딘";
+    document.querySelector(".work-cover h1").textContent = "1회차 가상 수행결과 · 자동작성 예시";
+    document.querySelector(".work-cover h1 + p").textContent = "가상의 킥오프 입력값으로 수행일지와 컨설팅 결과보고서 작성 과정을 확인합니다.";
+    document.querySelector(".work-cover small").textContent = "교육용 예시 · 실제 기업 수행기록과 분리";
+    document.getElementById("report-example-link").hidden = true;
+    const realLink = document.getElementById("report-real-link");
+    realLink.textContent = "실제 수행결과 입력";
+    realLink.href = "journals.html#result-input-01";
+    document.getElementById("edit-round").textContent = "가상 입력 예시 보기 / 수정";
+    document.querySelector(".report-guidance").textContent = "가상 입력 및 예상 수치는 예시이며 확인된 개선효과로 취급하지 않습니다. 다운로드되는 문서에도 가상 예시 표시가 포함됩니다.";
+    const notice = document.getElementById("report-example-notice");
+    const panel = document.getElementById("example-input");
+    notice.hidden = false;
+    panel.hidden = false;
+    const fieldRoot = document.getElementById("example-fields");
+    function setInput(input) {
+      const value = exampleValues[input.dataset.exampleField];
+      if (input.type === "checkbox") input.checked = value === "1";
+      else input.value = value || "";
+    }
+    for (const group of window.widinConsultingExample.groups) {
+      appendText(fieldRoot, "h3", group.heading);
+      const grid = document.createElement("div");
+      grid.className = "work-fields example-field-grid";
+      for (const [key, label, type] of group.fields) {
+        const wrapper = document.createElement("label");
+        wrapper.className = "work-field" + (type === "textarea" ? " example-field-wide" : "") + (type === "checkbox" ? " example-checkbox" : "");
+        appendText(wrapper, "span", label);
+        const input = document.createElement(type === "textarea" || type === "select" ? type : "input");
+        if (type === "textarea") input.rows = key === "activities" ? 8 : 4;
+        else if (type === "select") {
+          for (const value of ["", "작성 중", "내부 확인 필요", "검토 완료", "제출 완료"]) {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value || "미정 / 미기재";
+            input.append(option);
+          }
+        } else input.type = type;
+        input.dataset.exampleField = key;
+        setInput(input);
+        input.addEventListener("input", () => {
+          exampleValues[key] = input.type === "checkbox" ? (input.checked ? "1" : "0") : input.value;
+          refresh();
+        });
+        wrapper.append(input);
+        grid.append(wrapper);
+      }
+      fieldRoot.append(grid);
+    }
+    document.getElementById("example-reset").addEventListener("click", () => {
+      Object.assign(exampleValues, window.widinConsultingExample.values);
+      fieldRoot.querySelectorAll("[data-example-field]").forEach(setInput);
+      refresh();
+    });
+    function showDocument(kind) {
+      kindSelect.value = kind;
+      updateSelection();
+      const url = new URL(location.href);
+      url.hash = "report-document";
+      try { history.replaceState(null, "", url); } catch { /* Local-file browsers may restrict URL updates. */ }
+      article.scrollIntoView({ block: "start" });
+    }
+    document.getElementById("example-journal").addEventListener("click", () => showDocument("journal"));
+    document.getElementById("example-report").addEventListener("click", () => showDocument("round"));
+    for (const link of notice.querySelectorAll('a[href*="kind="]')) {
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        showDocument(new URL(link.href).searchParams.get("kind"));
+      });
+    }
+    function openSampleInput() {
+      if (location.hash === "#example-input") panel.open = true;
+    }
+    document.getElementById("edit-round").addEventListener("click", () => { panel.open = true; });
+    notice.querySelector('a[href="#example-input"]').addEventListener("click", () => { panel.open = true; });
+    window.addEventListener("hashchange", openSampleInput);
+    openSampleInput();
+  }
   document.getElementById("report-word").addEventListener("click", () => {
     refresh();
     download(model.filename + ".docx", window.widinReportDocx.create(model));
@@ -343,7 +438,11 @@
   });
   document.getElementById("report-print").addEventListener("click", () => { refresh(); window.print(); });
   window.addEventListener("beforeprint", refresh);
-  window.addEventListener("storage", event => { if (event.key === null || event.key.startsWith(prefix)) refresh(); });
+  if (!exampleMode) window.addEventListener("storage", event => { if (event.key === null || event.key.startsWith(prefix)) refresh(); });
   window.addEventListener("pageshow", refresh);
+  if (exampleMode) setupExample();
   refresh();
+  if (exampleMode && ["#example-input", "#report-document"].includes(location.hash)) {
+    requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" }));
+  }
 })();

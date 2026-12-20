@@ -7,9 +7,10 @@
   <title>수행일지·컨설팅 결과보고서 자동작성 | ㈜위딘</title>
   <link rel="stylesheet" href="styles.css?v=widin-kickoff-review">
   <link rel="stylesheet" href="consulting-workspace.css?v=report">
-  <link rel="stylesheet" href="consulting-report.css?v=3">
-  <script src="consulting-report-docx.js?v=1" defer></script>
-  <script src="consulting-report.js?v=3" defer></script>
+  <link rel="stylesheet" href="consulting-report.css?v=example">
+  <script src="consulting-report-example-data.js?v=1" defer></script>
+  <script src="consulting-report-docx.js?v=2" defer></script>
+  <script src="consulting-report.js?v=example" defer></script>
 </head>
 <body class="consulting-workspace consulting-report">
   <header class="work-navbar" id="top"><div class="work-wrap">
@@ -19,9 +20,14 @@
   <main class="work-wrap">
     <header class="work-cover">
       <div><p class="work-eyebrow">2026년 경남형 스마트공장 컨설팅지원사업</p><h1>수행일지 · 컨설팅 결과보고서</h1><p>회차별 실제 수행기록을 연결하여 문서를 자동 작성합니다.</p><small>㈜위딘 · 박장현, 강사회 · 12회차</small></div>
-      <div class="work-cover-actions"><a class="button primary" id="edit-round" href="journals.html#journal-01">수행결과 입력 / 수정</a><a class="button outline" href="journals.html#journals">전체 수행일지</a></div>
+      <div class="work-cover-actions"><a class="button primary" id="edit-round" href="journals.html#journal-01">수행결과 입력 / 수정</a><a class="button outline" id="report-real-link" href="journals.html#journals">전체 수행일지</a><a class="button outline" id="report-example-link" href="consulting-report.html?example=1&amp;kind=journal#example-input">1회차 가상 예시</a></div>
     </header>
     <p class="work-storage" id="report-storage" role="status">현재 브라우저의 실제 수행결과를 불러오는 중입니다.</p>
+    <div class="work-callout report-example-notice" id="report-example-notice" hidden>
+      <strong>교육용 가상 예시 · 실제 수행기록 및 제출 자료와 분리</strong>
+      <p>킥오프 방문·면담·진단값·합의·결과물은 상황을 가정한 예시입니다. 가상 입력값을 수정하면 아래 문서가 즉시 갱신되며 실제 수행일지에는 저장되지 않습니다.</p>
+      <div class="work-links"><a href="#example-input">가상 수행결과 입력 보기 / 수정</a><a href="consulting-report.html?example=1&amp;kind=journal#report-document">가상 수행일지 예시</a><a href="consulting-report.html?example=1&amp;kind=round#report-document">가상 결과보고서 예시</a></div>
+    </div>
     <section class="work-section report-controls" aria-label="문서 작성 및 선택">
       <div class="report-progress" id="report-progress"></div>
       <div class="report-picker">
@@ -36,6 +42,12 @@
       <div class="report-state" id="report-state" role="status"></div>
       <p class="report-guidance">입력 자료를 바탕으로 자동 작성되는 검토용 초안입니다. 기존에 저장한 회차도 연계됩니다. 사진·서명 등 실제 증빙과 운영기관 제출 양식은 확인 후 첨부하세요.</p>
     </section>
+    <details class="work-section report-example-input" id="example-input" hidden>
+      <summary><strong>1회차 가상 수행결과 입력 예시</strong><small>26개 입력 항목 · 펼쳐서 확인하거나 수정하기</small></summary>
+      <p class="report-guidance">아래 입력값은 모두 교육용 예시입니다. 값을 바꾸면 자동작성 문서에 반영되며 실제 수행일지에는 저장되지 않습니다.</p>
+      <div id="example-fields"></div>
+      <div class="report-actions"><button type="button" class="button outline" id="example-reset">기본 가상 예시로 초기화</button><button type="button" class="button primary" id="example-journal">수행일지 자동작성 예시 보기</button><button type="button" class="button outline" id="example-report">결과보고서 자동작성 예시 보기</button></div>
+    </details>
     <article id="report-document" class="report-paper" aria-label="자동작성 문서"></article>
   </main>
   <footer class="work-footer"><div class="work-wrap"><a href="journals.html">← 회차별 수행결과 입력</a><a href="#top">맨 위로</a></div></footer>

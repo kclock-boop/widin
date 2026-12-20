@@ -25,7 +25,7 @@
       ['국내 공급사 후보·평가', [['전체 공급사 및 평가표', '#suppliers'], ['AI 품질관리 공급사', '#suppliers-ai'], ['예지보전 공급사', '#suppliers-pdm'], ['APS 생산계획 공급사', '#suppliers-aps'], ['AMR 공정물류 공급사', '#suppliers-amr'], ['디지털트윈 공급사', '#suppliers-twin']]],
     ]],
     ['수행일지', [
-      ['회차별 기록', [['1~12회차 수행결과 입력', 'journals.html'], ['회차별 수행일지 자동작성', 'consulting-report.html?kind=journal'], ['회차별 컨설팅 결과보고서', 'consulting-report.html?kind=round'], ['12회차 누적 결과보고서', 'consulting-report.html?kind=cumulative'], ['1회차 수행결과 입력', 'journals.html#result-input-01'], ['2회차 일지 작성', 'journals.html#journal-02'], ['5회차 공급사 선정 착수', 'journals.html#journal-05'], ['6회차 적격 검토', 'journals.html#journal-06']]],
+      ['회차별 기록', [['1~12회차 수행결과 입력', 'journals.html'], ['회차별 수행일지 자동작성', 'consulting-report.html?kind=journal'], ['회차별 컨설팅 결과보고서', 'consulting-report.html?kind=round'], ['1회차 가상 수행결과 입력 예시', 'consulting-report.html?example=1&kind=journal#example-input'], ['가상 수행일지·결과보고서 예시', 'consulting-report.html?example=1&kind=round#report-document'], ['12회차 누적 결과보고서', 'consulting-report.html?kind=cumulative'], ['1회차 수행결과 입력', 'journals.html#result-input-01'], ['2회차 일지 작성', 'journals.html#journal-02'], ['5회차 공급사 선정 착수', 'journals.html#journal-05'], ['6회차 적격 검토', 'journals.html#journal-06']]],
       ['기록 기준', [['수행결과(1회차)', '#results'], ['수행일지와 증빙', '#records']]],
     ]],
   ];

@@ -44,7 +44,7 @@ window.widinReportDocx = (() => {
         paragraph(item.label, "Heading2") + paragraph(item.value)).join("")).join("");
     return declaration + '<w:document xmlns:w="' + word + '"><w:body>' +
       paragraph(model.title, "Title") + paragraph(model.subtitle, "Subtitle") + sections +
-      paragraph("자동작성 검토용 초안 · 실제 증빙 기준 · 제출 전 확인", "Subtitle") +
+      paragraph(model.footer || "자동작성 검토용 초안 · 실제 증빙 기준 · 제출 전 확인", "Subtitle") +
       '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1278" w:bottom="1134" w:left="1278" w:header="425" w:footer="425" w:gutter="0"/></w:sectPr></w:body></w:document>';
   }
   function stylesXml() {
