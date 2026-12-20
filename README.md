@@ -25,6 +25,7 @@
 - 1차 4시간 진행안, 2차 현장진단 회의(안), 5개 기술 분야 기업 요청사항/개선효과 기록 및 2027년 사업계획서(안), 12회차 수행일지(브라우저 저장·CSV·인쇄)
 - [1~12회차 전체 가상 수행결과](consulting-report.html?example=12&kind=journal#example-input) 및 [12회차 누적 최종 결과보고서 자동작성 예시](consulting-report.html?example=12&kind=cumulative#report-document) — 가상 48시간, 312개 입력·회차 선택/수정, KPI 및 공급사 조건부 검토·최종 로드맵; 실제 저장기록과 분리
 - [1회차 가상 수행결과 입력·자동작성 예시](consulting-report.html?example=1&kind=journal#example-input) — 실제 저장기록과 분리된 26개 교육용 입력값, 수정·초기화 및 가상 표시 Word/TXT/PDF 예시
+- [실제 1~12회차 연계 2027 로봇 제조혁신 사업계획서](robot-business-plan.html#business-plan) 및 [2027~2031년 5개년 구축 로드맵](robot-business-plan.html#five-year-roadmap) — 회차별 실제 근거, 구조화 진단·공급사 비교·KPI·조건부 연차별 구축/검수·책임, Word/TXT/PDF 및 별도 로드맵 출력
 - [경영진 보고용 발표자료 자동작성](consulting-report.html?kind=presentation#executive-deck) 및 [최종 결과보고서](consulting-report.html?kind=cumulative#report-document) — 실제 저장기록 기준 12장 슬라이드, 회차/진단·KPI·공급사·로드맵·경영진 검토 및 결과물 인계, 전체화면 및 PowerPoint(.pptx)·인쇄/PDF, 원문 출처 및 발표자 노트. 데이터가 미입력된 항목은 확인 필요로 표시. PPTX 출력용 PptxGenJS 4.0.1 브라우저 번들 및 라이선스는 assets/vendor에 포함.
 - [자동 수행일지·컨설팅 결과보고서](consulting-report.html) — 실제 12회차 수행기록과 AS-IS/TO-BE·확인/예상 개선효과·로드맵·증빙·후속조치 연계, 회차별·누적 보고서, Word(.docx)·TXT·PDF 인쇄
 - [12회차 상세 수행계획 PDF(12쪽)](assets/widin-12-session-detail.pdf) 및 [회차별 수행일지](journals.html) — 권장 참석자, 세부 수행내용, 위딘·컨설턴트 준비자료, 예정 결과물, 완료 기준, 연계 양식 및 실제 수행 기록

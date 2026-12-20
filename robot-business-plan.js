@@ -5,6 +5,7 @@
   const selectionKey = appPrefix + "selection";
   const supplierPrefix = robotSupplierCore.storagePrefix;
   const diagnosisPrefix = robotAnalysisCore.storagePrefix;
+  const journalPrefix = window.widinJournalCore.prefix;
   const supplierDetails = document.getElementById("supplier-details");
   const supplierNav = document.getElementById("supplier-nav");
   const planOutput = document.getElementById("generated-business-plan");
@@ -28,6 +29,8 @@
   let current;
   let appFields = [];
   let planText = [];
+  let businessModel;
+  let roadmapModel;
   let printState;
   let selectedPrint;
 
@@ -71,7 +74,7 @@
 
   function updateStorageNotice(accessible) {
     document.querySelector("[data-business-storage]").textContent = accessible ?
-      "현재 브라우저의 실제 진단·실행계획과 공급사 평가를 반영했습니다. 신청 보완항목은 현재 브라우저에 자동 저장됩니다." :
+      "현재 브라우저의 실제 1~12회차 수행기록, 로봇 진단·실행계획 및 공급사 평가를 반영했습니다. 신청 보완항목은 현재 브라우저에 자동 저장됩니다." :
       "브라우저 저장소를 사용할 수 없습니다. 현재 입력 내용을 사업계획서·CSV로 내려받아 보관하세요.";
   }
 
@@ -170,7 +173,10 @@
       const evaluation = robotSupplierCore.readProcess(key, storageKey => stored(storageKey) ?? "");
       assessments.set(key, supplierAssessment(item, evaluation));
     }
-    return { live, selection, assessments };
+    const journals = window.widinJournalCore.readActual();
+    const model = { live, selection, assessments, journals };
+    model.roadmap = window.widinRobotConsultingRoadmap.build(model);
+    return model;
   }
 
   function rankLabelText(result) {
@@ -325,9 +331,117 @@
     return { ready, required };
   }
 
+  function renderJournalConnection(model) {
+    const { records, stats } = model.journals;
+    const summary = document.getElementById("business-journal-summary");
+    summary.replaceChildren();
+    const counts = [
+      ["실제 수행기록 입력", stats.recorded.length + "/12회"],
+      ["수행업무·진단 결과", stats.substantive.length + "/12회"],
+      ["검토·제출 완료 표시", stats.reviewed.length + "/12회"],
+      ["확인 가능한 누적시간", stats.timed.length ? window.widinJournalCore.durationText(stats.minutes) : "미입력"]
+    ];
+    for (const [label, value] of counts) {
+      const card = add(summary, "article");
+      add(card, "small", label);
+      add(card, "strong", value);
+    }
+    document.getElementById("business-journal-state").textContent = stats.recorded.length ?
+      "실제 기록 입력 " + stats.recorded.length + "/12회 · 근무일 범위 " + stats.period +
+      " · 저장된 회차별 원문을 사업계획서 및 5개년 로드맵 근거에 연결했습니다." :
+      "실제 회차별 수행기록 미입력 · 기록을 입력하면 사업계획서와 5개년 로드맵에 자동 반영됩니다.";
+    document.getElementById("business-journal-direction").textContent = model.roadmap.finalDirection.length ?
+      "회차 수행기록의 최신 개선방향(신청 검토 근거) · " + model.roadmap.finalDirection.map(window.widinRobotConsultingRoadmap.paragraphReference).join("\n") :
+      "회차별 신규 공정·개선방향 입력 대기";
+    const container = document.getElementById("business-journal-evidence");
+    container.replaceChildren();
+    const body = table(container, ["회차", "실제 수행일·상태", "주요 결과 및 후속조치", "결과물·입력"]);
+    for (const record of records) {
+      const row = add(body,"tr");
+      add(row,"th",record.number+"회차\n"+record.title).scope="row";
+      add(row,"td",textOrPending(record.values.date)+"\n"+(record.recorded ? record.status : "미입력"));
+      add(row,"td",[record.values.findings,record.values.actions].filter(Boolean).join("\n") || "실제 기록 미입력");
+      const cell = add(row,"td");
+      add(cell,"p",record.values.deliverables || "결과물 확인 필요");
+      link(cell,"회차별 실제 수행결과 입력","journals.html#result-input-"+record.number);
+    }
+  }
+
+  function roadmapYearRows(entry) {
+    return [
+      ["공정·기술 적용 검토", entry.scope],
+      ["회차별 명시된 연도·기간 근거", entry.journal.value ? entry.journal.source + "\n" + entry.journal.value : entry.journal.source + " · 아래 연간 단계는 협의 제안"],
+      ["관련 회차의 현장·협의 근거", entry.context.map(window.widinRobotConsultingRoadmap.paragraphReference).join("\n") || "해당 분야 수행기록 입력 필요"],
+      ["추진내용(조건부 제안)", entry.actions],
+      ["KPI·검증 기준", entry.kpi],
+      ["진입·승인 조건", entry.gate],
+      ["결과물·인계", entry.outputs],
+      ["담당·역할 검토", entry.owner]
+    ];
+  }
+  function renderRoadmap(model) {
+    const container = document.getElementById("generated-five-year-roadmap");
+    container.replaceChildren();
+    const roadmap = model.roadmap;
+    const title = "㈜위딘 2027~2031년 로봇·스마트공장 5개년 구축 로드맵(안)";
+    const subtitle = "실제 1~12회차 수행기록 · 공정별 진단·공급사·KPI 연계 · 연차별 기업 협의용 초안";
+    const heading = add(container,"div",undefined,"business-document-heading");
+    add(heading,"h2",title);
+    add(heading,"p",subtitle);
+    const sections = [];
+    const overviewRows = [
+      ["기록 입력 / 수행업무·진단",roadmap.recorded+"/12회 / "+roadmap.substantive+"/12회"],
+      ["신청 검토 신규 공정",roadmap.selectedLabel],
+      ["기구축 활용 검토 / 확대 후보","활용 "+roadmap.existingCount+"개 · 미선택 1차 "+roadmap.firstCount+"개 · 미선택 2차 "+roadmap.secondCount+"개"],
+      ["계획 적용조건","2027년 신청 및 실제 선정·협약·기업 승인, 검증된 신규 기능과 안전·품질 검수에 따라 연차별 시점과 범위를 확정."]
+    ];
+    function renderSection(name, rows, className = "", headers = ["항목","작성·검토 내용"], id = "") {
+      const section = add(container,"section",undefined,"business-document-section "+className);
+      if (id) section.id=id;
+      add(section,"h3",name);
+      const body = table(section,headers,"business-document-table");
+      for (const values of rows) {
+        const row = add(body,"tr");
+        values.forEach((value,index) => {
+          const cell = add(row,index===0?"th":"td",value);
+          if(index===0) cell.scope="row";
+        });
+      }
+      sections.push({heading:name,items:[{type:"table",rows,headers}]});
+    }
+    renderSection("5개년 추진 개요",overviewRows);
+    const yearNav=add(container,"nav",undefined,"business-roadmap-nav");
+    yearNav.setAttribute("aria-label","연도별 구축 로드맵 바로가기");
+    for (const entry of roadmap.years) {
+      const item=add(yearNav,"a");
+      item.href="#roadmap-year-"+entry.year;
+      add(item,"strong",entry.year+"년");
+      add(item,"small",entry.phase);
+    }
+    const sourceRows = [
+      ["최근 종합 진단·개선방향",roadmap.finalDirection.map(window.widinRobotConsultingRoadmap.paragraphReference).join("\n") || "실제 회차 기록 미입력"],
+      ["최신 수행기록의 단계별 로드맵 원문",roadmap.actualRoadmap.map(window.widinRobotConsultingRoadmap.paragraphReference).join("\n") || "실제 연차/기간 기록 미입력"],
+      ["검증 결과 및 예상 목표",roadmap.verified.concat(roadmap.goals).map(window.widinRobotConsultingRoadmap.paragraphReference).join("\n") || "실제 실측·PoC·목표 입력 필요"],
+      ["담당·기한",roadmap.actualOwners.map(window.widinRobotConsultingRoadmap.paragraphReference).join("\n") || "기업 책임자·기한 확인 필요"],
+      ["최신 합의·미해결",roadmap.recentDecision.map(window.widinRobotConsultingRoadmap.paragraphReference).join("\n") || "실제 회차 기록 미입력"]
+    ];
+    renderSection("실제 수행기록 연계 근거",sourceRows);
+    for (const entry of roadmap.years) renderSection(entry.year+"년 · "+entry.phase,roadmapYearRows(entry),"business-roadmap-year",undefined,"roadmap-year-"+entry.year);
+    const pendingRows = roadmap.pendingRows.length ? roadmap.pendingRows :
+      [["현재 조건 보완 후보 없음","실제 후보·결과에 따라 갱신","기업 확인"]];
+    renderSection("선행조건 보완 및 시점 미확정 공정",pendingRows,"",["공정","상태","주요 보완 조건"]);
+    renderSection("현장진단 미입력·검토 유보",[
+      ["현장진단 미입력",roadmap.waitingRows.join(" · ") || "없음"],
+      ["연도별 구축 확정","신규 범위·실증·안전/품질·공급사 및 기업 승인 확인 후 단계별 실행 여부를 결정합니다. 5년 이후 항목은 원문을 참고합니다."]
+    ]);
+    roadmapModel={title,subtitle,filename:"위딘_2027-2031년_5개년_구축로드맵_협의안",sections};
+  }
+
   function renderBusinessPlan(model) {
     planOutput.replaceChildren();
     planText = [];
+    const documentSections = [];
+    const documentMap = new Map();
     const selected = model.selection.selected;
     const processNames = selected.map(item => item.result.process.name);
     const title = field("title") || (processNames.length ? "㈜위딘 " + processNames.join("·") + " 로봇자동화 시스템 구축(안)" :
@@ -340,24 +454,30 @@
     const documentTitle = add(planOutput, "div", undefined, "business-document-heading");
     add(documentTitle, "small", "2027년도 로봇활용 제조혁신 지원사업 · 지정양식 작성용 사업계획서 초안");
     add(documentTitle, "h2", title);
-    add(documentTitle, "p", "도입기업 ㈜위딘 · 신청 검토 " + selected.length + "개 공정 · 비교조건 확인 KPI " +
-      confirmedKpi + "/" + (selected.length * 3) + "개 · 공급기업 " + (lead || "확정 자료 미기재"));
+    const subtitle = "도입기업 ㈜위딘 · 실제 수행기록 " + model.journals.stats.recorded.length + "/12회 · 신청 검토 " + selected.length + "개 공정 · 비교조건 확인 KPI " +
+      confirmedKpi + "/" + (selected.length * 3) + "개 · 공급기업 " + (lead || "확정 자료 미기재");
+    add(documentTitle, "p", subtitle);
     planText.push("2027년도 로봇활용 제조혁신 지원사업 — 지정양식 작성용 초안", title,
-      "도입기업 ㈜위딘 / 신청대상 " + selected.length + "개 공정", "실제 입력 기반 협의안");
+      subtitle, "실제 수행기록·구조화 진단·평가 입력 기반 협의안");
 
     function section(number, name) {
       const element = add(planOutput, "section", undefined, "business-document-section");
       element.dataset.businessSection = String(number);
       add(element, "h3", number + ". " + name);
+      const documentSection = {heading:number + ". " + name,items:[]};
+      documentSections.push(documentSection);
+      documentMap.set(element, documentSection);
       planText.push("", number + ". " + name);
       return element;
     }
     function paragraph(parent, content) {
       add(parent, "p", content, "business-document-paragraph");
+      documentMap.get(parent).items.push({type:"block",label:"",value:content});
       planText.push(content);
     }
     function businessTable(parent, headers, rows) {
       const body = table(parent, headers, "business-document-table");
+      documentMap.get(parent).items.push({type:"table",headers,rows});
       planText.push(headers.join(" | "));
       for (const values of rows) {
         const row = add(body, "tr");
@@ -367,6 +487,11 @@
         });
         planText.push(values.join(" | "));
       }
+    }
+    function journalTable(parent, key) {
+      const entries = window.widinRobotConsultingRoadmap.planEvidence(model.journals.records,key);
+      if (entries.length) businessTable(parent,["실제 컨설팅 회차·근거","수행기록의 해당 입력 내용"],entries.map(entry=>[entry.source,entry.value]));
+      else paragraph(parent,"관련 회차 실제 수행기록 미입력 · 해당 항목은 기업 확인 후 보완.");
     }
 
     const first = section(1, "도입기업 개요·컨소시엄 구성");
@@ -390,6 +515,7 @@
         textOrPending(r.representative) + ". 현장 결과 · " + textOrPending(r.observed) +
         ". 자료 근거 · " + textOrPending(r.evidence) + ". 협의 목표 · " + textOrPending(r.target));
     }
+    journalTable(background,"purpose");
 
     const scope = section(3, "AS-IS/TO-BE 및 구축 범위·기존/신규 기능 대조");
     if (selected.length) businessTable(scope, ["대상 공정", "AS-IS 및 기존 확인 대상", "TO-BE 및 신규 구축 검토 기능"], selected.map(item => [
@@ -399,6 +525,7 @@
     else paragraph(scope, "실제 신청 대상 공정 및 신규 작업 범위 확인 대기.");
     paragraph(scope, "기업의 기존 지원사업/신규 기능 구분·참여자격 · " + textOrPending(field("eligibility")));
     paragraph(scope, "기존 검수 및 신규 임무 증빙 · " + textOrPending(field("duplication")));
+    journalTable(scope,"scope");
 
     const kpi = section(4, "사업 목표(KPI) 및 예상 개선효과·검증 기준");
     if (selected.length) businessTable(kpi, ["공정 / KPI", "측정 정의", "실제 AS-IS", "TO-BE 입력 목표", "자동 비교결과"], selected.flatMap(item =>
@@ -407,6 +534,7 @@
     else paragraph(kpi, "실제 대상 공정 입력 후 KPI 실측 및 목표 수치가 자동 표시된다.");
     paragraph(kpi, "동일 품목군·관측시간·표본·측정 단위의 실제 기준선과 목표를 비교한다. 입력 목표는 계획 수치로 관리하고 실제 성과는 검수 시 측정한다. 서로 다른 공정·단위의 CT와 비율은 합산하지 않는다.");
     paragraph(kpi, "지정양식 사업목표 측정·추가 근거 · " + textOrPending(field("kpi")));
+    journalTable(kpi,"kpi");
 
     const design = section(5, "로봇자동화 시스템 구축방안 및 기존 시스템 연계");
     if (selected.length) businessTable(design, ["공정", "검토 구성·작업 순서", "기술·인터페이스·선행조건"], selected.map(item =>
@@ -415,6 +543,7 @@
     paragraph(design, "로봇 본체·그리퍼·치구·주변설비·모델 및 수량 · " + textOrPending(field("spec"), "공급기업 상세 사양서 및 기업 승인 모델/수량 확인 필요"));
     paragraph(design, "배치도·I/O·기존 장비/MES/WES 연계 · " + textOrPending(field("layout")));
     paragraph(design, "일반 또는 AI 기술 활용/노후로봇 교체 등 과제 유형별 상세 기능과 증빙 · " + textOrPending(field("typeEvidence"), "신규 제조로봇 범위 및 과제유형 확인 후 해당 시 작성"));
+    journalTable(design,"design");
     const vendor = section(6, "공급사 선정 평가·실적 검토 및 역할 분담");
     if (selected.length) businessTable(vendor, ["신청 검토 공정", "동일 조건 공급사 평가 결과", "비교 1위 또는 단일 검증 후보/근거"], selected.map(item => {
       const assessment = model.assessments.get(item.result.process.key);
@@ -432,6 +561,7 @@
     paragraph(vendor, "총괄 공급기업 및 Pool 등록 · " + textOrPending(lead) + " / " + textOrPending(pool));
     paragraph(vendor, "컨소시엄 역할분담·기업 최종 선정 근거 · " + textOrPending(field("consortium")) +
       ". 자동 비교순위는 선정 검토 기록이며 현재 실제 신규 범위와 제안서/OEM·SI 책임을 기업이 대조한다.");
+    journalTable(vendor,"vendor");
 
     const schedule = section(7, "사업 추진 일정 및 공정별 개선 실행계획");
     paragraph(schedule, "공고상 사업기간은 협약일~2027년 11월이다. 실제 과제 시점은 선정·협약과 기업·공급사 승인 조건에 따라 확정한다.");
@@ -444,12 +574,14 @@
     if (selected.length) businessTable(schedule, ["공정", "실행과제", "제안 담당 역할·산출물", "검수/진입조건"], selected.flatMap(item =>
       item.plan.tasks.map(task => [item.result.process.name, task[0] + " · " + task[2], task[1] + " / " + task[3], task[4]])));
     paragraph(schedule, "기업의 실제 세부 일정·설치/검수 협의 · " + textOrPending(field("schedule")));
+    journalTable(schedule,"schedule");
 
     const safety = section(8, "안전·품질·엔지니어링 및 운영 검수");
     paragraph(safety, "대상 설비의 제조사 승인 및 안전 인터록·작업자 동선·위험성 검토, 공구 손상 방지·정밀 검사·품종 전환, 예외 발생 시 실물과 전산 상태의 복구를 도입기업·공급기업과 협의한다. 엔지니어링·안전 컨설팅 및 필요한 교육, 장비·프로그램·데이터·운영 문서 인수와 유지보수 역할을 명확화한다.");
     if (selected.length) businessTable(safety, ["대상 공정", "공정별 리스크 및 대응", "자동 보완사항"], selected.map(item =>
       [item.result.process.name, item.plan.risks.map(([risk, action]) => risk + " · " + action).join("\n"), item.plan.gaps.join(" / ") || "입력 조건 확인 · 실제 PoC 및 현장 검수에서 검증"]));
     paragraph(safety, "기업·공급기업의 실제 검증 및 운영 계획 · " + textOrPending(field("safety")));
+    journalTable(safety,"safety");
 
     const effect = section(9, "예상 개선성과·중장기 확산");
     if (selected.length) {
@@ -461,6 +593,12 @@
       }
     } else paragraph(effect, "진단에 입력한 실제 기준값과 목표를 근거로 기대효과와 확산 방향을 산출할 예정이다.");
     paragraph(effect, "검증된 기존 로봇·AMR와 신규 제조셀을 우선 활용하고 품목/설비군, 공정간 인계, MES·APS·AI 품질·예지보전·디지털트윈과의 단계별 연계는 향후 실제 검증에 따라 결정한다.");
+    journalTable(effect,"effect");
+    businessTable(effect,["연도·단계","공정·기술 적용 검토","연도별 회차 기록 및 조건부 추진","KPI·진입조건"],model.roadmap.years.map(entry=>[
+      entry.year+"년 · "+entry.phase,entry.scope,
+      (entry.journal.value ? entry.journal.source+"\n"+entry.journal.value+"\n" : "")+entry.actions,
+      entry.kpi+"\n"+entry.gate
+    ]));
 
     const submission = section(10, "공고·제출 준비 및 후속 확정사항");
     paragraph(submission, "중소벤처기업부 공고 제2026-662호(2026.12.11.) 신청기간 2026.12.11.~2027.01.21. 17:00. 도입기업 및 공급기업 Pool 등록 SI 컨소시엄과 과제 유형별 지정양식·기업자격·기존 사업과의 중복성을 확인한다.");
@@ -498,15 +636,22 @@
     if (model.selection.excluded.length) gaps.push("이전 신청 검토 공정의 진단/우선순위 변경에 따른 범위 재협의");
     paragraph(submission, gaps.length ? "추가 보완사항 · " + gaps.join(" / ") : "입력된 확인항목을 바탕으로 실제 지정 양식·첨부자료를 기업 및 공급기업과 최종 대조한다.");
     paragraph(submission, "기업 추가 검토 의견 · " + textOrPending(field("notes")));
+    journalTable(submission,"submission");
+    businessTable(submission,["회차·주제","실제 수행일·작성 상태","기록된 결과물"],model.journals.records.map(record=>[
+      record.number+"회차 · "+record.title,textOrPending(record.values.date)+" / "+record.status,textOrPending(record.values.deliverables)
+    ]));
     paragraph(submission, "공식 공고 및 제출양식 · 중소벤처기업부 " + MSS + " / 한국로봇산업진흥원 " + KIRIA);
+    businessModel = {title,subtitle:"2027년도 로봇활용 제조혁신 지원사업 · 지정양식 작성용 초안 · "+subtitle,filename:"위딘_2027년_로봇활용_제조혁신_사업계획서_작성용초안",sections:documentSections};
   }
 
   function refresh() {
     current = snapshot();
-    updateStorageNotice(current.live.accessible);
+    updateStorageNotice(current.live.accessible && current.journals.accessible);
+    renderJournalConnection(current);
     renderScope(current);
     renderSupplier(current);
     renderBusinessPlan(current);
+    renderRoadmap(current);
     return current;
   }
 
@@ -517,7 +662,11 @@
   }
 
   function download(name, content, mime) {
-    const url = URL.createObjectURL(new Blob(["\ufeff" + content], { type: mime }));
+    downloadBlob(name,new Blob(["\ufeff" + content], { type: mime }));
+  }
+
+  function downloadBlob(name, blob) {
+    const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = name;
@@ -525,6 +674,14 @@
     anchor.click();
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function documentText(documentModel) {
+    return [documentModel.title,documentModel.subtitle,...documentModel.sections.flatMap(section=>[
+      "",section.heading,...section.items.flatMap(item=>item.type==="table" ? [
+        ...(item.headers ? [item.headers.join(" | ")] : []),...item.rows.map(row=>row.join(" | "))
+      ] : [item.label,item.value])
+    ])].join("\r\n");
   }
 
   function downloadSuppliers() {
@@ -572,6 +729,18 @@
       refresh();
       download("위딘_2027년_로봇활용_제조혁신_사업계획서_작성용초안.txt", planText.join("\r\n"), "text/plain;charset=utf-8");
     });
+  for (const button of document.querySelectorAll("[data-business-word]")) button.addEventListener("click",()=>{
+    refresh();
+    downloadBlob(businessModel.filename+".docx",window.widinReportDocx.create(businessModel));
+  });
+  for (const button of document.querySelectorAll("[data-roadmap-download]")) button.addEventListener("click",()=>{
+    refresh();
+    download(roadmapModel.filename+".txt",documentText(roadmapModel),"text/plain;charset=utf-8");
+  });
+  for (const button of document.querySelectorAll("[data-roadmap-word]")) button.addEventListener("click",()=>{
+    refresh();
+    downloadBlob(roadmapModel.filename+".docx",window.widinReportDocx.create(roadmapModel));
+  });
   for (const button of document.querySelectorAll("[data-supplier-download]")) button.addEventListener("click", downloadSuppliers);
   document.querySelector("[data-expand-vendors]").addEventListener("click", () =>
     supplierDetails.querySelectorAll("details").forEach(panel => { panel.open = true; }));
@@ -588,6 +757,10 @@
     selectedPrint = "supplier";
     window.print();
   });
+  for (const button of document.querySelectorAll("[data-print-roadmap]")) button.addEventListener("click",()=>{
+    selectedPrint="roadmap";
+    window.print();
+  });
   window.addEventListener("beforeprint", () => {
     if (printState) return;
     printState = [...supplierDetails.querySelectorAll("details")].map(panel => [panel, panel.open]);
@@ -597,7 +770,7 @@
   window.addEventListener("afterprint", () => {
     if (printState) for (const [panel, open] of printState) panel.open = open;
     printState = undefined;
-    document.body.classList.remove("business-print-business", "business-print-supplier");
+    document.body.classList.remove("business-print-business", "business-print-supplier", "business-print-roadmap");
     selectedPrint = undefined;
   });
 
@@ -609,7 +782,7 @@
   }
   window.addEventListener("storage", event => {
     if (event.key === null || event.key.startsWith(appPrefix)) restore();
-    if (event.key === null || [appPrefix, supplierPrefix, diagnosisPrefix].some(prefix => event.key.startsWith(prefix))) refresh();
+    if (event.key === null || [appPrefix, supplierPrefix, diagnosisPrefix, journalPrefix].some(prefix => event.key.startsWith(prefix))) refresh();
   });
   window.addEventListener("pageshow", () => { restore(); refresh(); });
   window.addEventListener("hashchange", openAnchor);

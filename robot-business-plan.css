@@ -1,4 +1,6 @@
-.robot-business-plan .work-cover-actions { max-width: 345px; }
+.robot-business-plan .work-cover-actions { max-width: 410px; }
+.robot-business-plan .work-cover-actions .button,
+.robot-business-plan .work-links .button { width: auto; }
 .robot-business-plan .work-links a { max-width: 100%; white-space: normal; }
 .business-summary article small { color: #526f83; font-size: 12px; display: block; }
 .business-summary article strong { color: #1c506c; font-size: 22px; }
@@ -32,6 +34,19 @@
 .business-document-section { margin: 18px 0; scroll-margin-top: 12px; min-width: 0; }
 .business-document-section h3 { color: #205b75; font-size: 17px; border-bottom: 1px solid #cddde8; margin-bottom: 7px; padding: 0 0 7px; }
 .business-document-paragraph { white-space: pre-wrap; overflow-wrap: anywhere; color: #345568; font-size: 14px; line-height: 1.8; margin: 9px 0; }
+.business-journal-details { background:#f7fafc; border:1px solid #cbdde7; border-radius:8px; padding:12px; }
+.business-journal-details > summary { cursor:pointer; color:#195974; font-size:14px; font-weight:850; }
+.business-journal-details .work-table { min-width:650px; }
+.business-journal-details .work-table td { white-space:pre-wrap; overflow-wrap:anywhere; }
+.business-journal-details .work-table a { display:inline-block; font-weight:800; font-size:12px; margin-top:5px; }
+.business-roadmap-year { padding:14px; border:1px solid #c8dce7; border-radius:9px; background:#f7fafc; }
+.business-roadmap-year h3 { color:#165b56; }
+.business-roadmap-year .work-table-wrap { background:#fff; }
+.business-roadmap-nav { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:14px 0 22px; }
+.business-roadmap-nav a { display:grid; gap:4px; color:#24536d; background:#f0f6fa; padding:12px 10px; border:1px solid #ccdde8; border-radius:7px; text-decoration:none; }
+.business-roadmap-nav a:hover,.business-roadmap-nav a:focus-visible { background:#e5f3ee; border-color:#81b0a0; }
+.business-roadmap-nav strong { font-size:19px; color:#1a526e; }
+.business-roadmap-nav small { font-size:12px; font-weight:750; line-height:1.5; }
 .business-document-table { min-width: 560px; }
 .business-document-table td { white-space: pre-wrap; overflow-wrap: anywhere; }
 .business-document-table tbody th { min-width: 150px; }
@@ -45,6 +60,11 @@
   .robot-business-plan .work-cover-actions { max-width: 100%; }
   .business-vendor-panel > summary { flex-wrap: wrap; }
   .business-vendor-panel > summary > span:first-child { flex-basis: 65%; }
+  .business-roadmap-nav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  #generated-five-year-roadmap .business-document-table { min-width:0; table-layout:fixed; }
+  #generated-five-year-roadmap .business-document-table td,
+  #generated-five-year-roadmap .business-document-table th { min-width:0; padding:7px; overflow-wrap:anywhere; }
+  #generated-five-year-roadmap .business-document-table:has(thead th:nth-child(2):last-child) thead th:first-child { width:32%; }
 }
 @media print {
   .robot-business-plan .work-links, .robot-business-plan #supplier-nav { display: none !important; }
@@ -52,9 +72,16 @@
   .business-print-business .robot-execution-notice, .business-print-business main > .work-callout { display: none !important; }
   .business-print-supplier .work-section:not(#supplier-evaluation) { display: none !important; }
   .business-print-supplier main > .work-callout { display: none !important; }
+  .business-print-roadmap .work-section:not(#five-year-roadmap) { display: none !important; }
+  .business-print-roadmap main > .work-callout { display: none !important; }
+  .business-print-roadmap .work-cover, .business-print-business .work-cover,
+  .business-print-roadmap #five-year-roadmap > .work-section-heading,
+  .business-print-business #business-plan > .work-section-heading,
+  .business-roadmap-nav { display:none !important; }
   .robot-business-plan .work-table { min-width: 0; }
   .robot-business-plan .work-table th, .robot-business-plan .work-table td { min-width: 0; }
   .robot-business-plan .work-table tr { break-inside: avoid; }
   .business-document-section h3 { break-after: avoid; }
   .business-document-paragraph { font-size: 10pt; }
+  .business-roadmap-year { background:#fff; padding:0; border:0; }
 }

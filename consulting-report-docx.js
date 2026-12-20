@@ -41,7 +41,7 @@ window.widinReportDocx = (() => {
   function documentXml(model) {
     const sections = model.sections.map(section => paragraph(section.heading, "Heading1") + section.items.map(item =>
       item.type === "table" ? tableXml(item) + paragraph("", "Spacer") :
-        paragraph(item.label, "Heading2") + paragraph(item.value)).join("")).join("");
+        (item.label ? paragraph(item.label, "Heading2") : "") + paragraph(item.value)).join("")).join("");
     return declaration + '<w:document xmlns:w="' + word + '" xmlns:r="' + officeRelationships + '"><w:body>' +
       paragraph(model.title, "Title") + paragraph(model.subtitle, "Subtitle") + sections +
       paragraph(model.footer || "자동작성 검토용 초안 · 실제 증빙 기준 · 제출 전 확인", "Subtitle") +

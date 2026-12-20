@@ -6,7 +6,7 @@
       ['2차 현장진단 회의(안)', [['2차 회의 전체 안건', 'meeting-02.html'], ['1차 후속조치', 'meeting-02.html#carry-over'], ['대표 품목·LOT 추적', 'meeting-02.html#process-flow'], ['5개 기술 데이터 확인', 'meeting-02.html#data-review'], ['3차 추진계획 협의', 'meeting-02.html#decisions']]],
     ]],
     ['스마트공장 자료실', [
-      ['로봇활용 지원사업', [['2027년 로봇활용 제조혁신 지원사업', 'robot-review.html#funding'], ['2027년 로봇활용 제조혁신 사업계획서 자동작성', 'robot-business-plan.html#business-plan']]],
+      ['로봇활용 지원사업', [['2027년 로봇활용 제조혁신 지원사업', 'robot-review.html#funding'], ['2027년 로봇활용 제조혁신 사업계획서 자동작성', 'robot-business-plan.html#business-plan'], ['1~12회차 연계 2027 사업계획·5개년 로드맵', 'robot-business-plan.html#journal-linkage'], ['2027~2031년 구축 로드맵 자동작성', 'robot-business-plan.html#five-year-roadmap']]],
       ['위딘 구축 사업계획', [['2027년 스마트공장 구축 사업계획서(안)', 'workbench.html#business-plan']]],
       ['공공 안내', [['스마트공장 자료실', '#library'], ['2027년 스마트공장 구축사업', '#smart-factory-2027'], ['스마트공장 사업관리시스템', 'https://www.smart-factory.kr/'], ['경남테크노파크', 'https://www.gntp.or.kr/biz/smartFactory']]],
     ]],
@@ -25,7 +25,7 @@
       ['국내 공급사 후보·평가', [['전체 공급사 및 평가표', '#suppliers'], ['AI 품질관리 공급사', '#suppliers-ai'], ['예지보전 공급사', '#suppliers-pdm'], ['APS 생산계획 공급사', '#suppliers-aps'], ['AMR 공정물류 공급사', '#suppliers-amr'], ['디지털트윈 공급사', '#suppliers-twin']]],
     ]],
     ['수행일지', [
-      ['회차별 기록', [['1~12회차 수행결과 입력', 'journals.html'], ['회차별 수행일지 자동작성', 'consulting-report.html?kind=journal'], ['회차별 컨설팅 결과보고서', 'consulting-report.html?kind=round'], ['1회차 가상 수행결과 입력 예시', 'consulting-report.html?example=1&kind=journal#example-input'], ['가상 수행일지·결과보고서 예시', 'consulting-report.html?example=1&kind=round#report-document'], ['1~12회차 전체 가상 수행결과 입력', 'consulting-report.html?example=12&kind=journal#example-input'], ['12회차 누적 최종 결과보고서 예시', 'consulting-report.html?example=12&kind=cumulative#report-document'], ['경영진 발표자료 가상 예시', 'consulting-report.html?example=12&kind=presentation#executive-deck'], ['12회차 최종 결과보고서 자동작성', 'consulting-report.html?kind=cumulative#report-document'], ['경영진 보고용 발표자료 자동작성', 'consulting-report.html?kind=presentation#executive-deck'], ['1회차 수행결과 입력', 'journals.html#result-input-01'], ['2회차 일지 작성', 'journals.html#journal-02'], ['5회차 공급사 선정 착수', 'journals.html#journal-05'], ['6회차 적격 검토', 'journals.html#journal-06']]],
+      ['회차별 기록', [['1~12회차 수행결과 입력', 'journals.html'], ['회차별 수행일지 자동작성', 'consulting-report.html?kind=journal'], ['회차별 컨설팅 결과보고서', 'consulting-report.html?kind=round'], ['1회차 가상 수행결과 입력 예시', 'consulting-report.html?example=1&kind=journal#example-input'], ['가상 수행일지·결과보고서 예시', 'consulting-report.html?example=1&kind=round#report-document'], ['1~12회차 전체 가상 수행결과 입력', 'consulting-report.html?example=12&kind=journal#example-input'], ['12회차 누적 최종 결과보고서 예시', 'consulting-report.html?example=12&kind=cumulative#report-document'], ['경영진 발표자료 가상 예시', 'consulting-report.html?example=12&kind=presentation#executive-deck'], ['12회차 최종 결과보고서 자동작성', 'consulting-report.html?kind=cumulative#report-document'], ['경영진 보고용 발표자료 자동작성', 'consulting-report.html?kind=presentation#executive-deck'], ['실제 수행결과 기반 2027년 로봇 사업계획서', 'robot-business-plan.html#business-plan'], ['실제 수행결과 기반 5개년 구축 로드맵', 'robot-business-plan.html#five-year-roadmap'], ['1회차 수행결과 입력', 'journals.html#result-input-01'], ['2회차 일지 작성', 'journals.html#journal-02'], ['5회차 공급사 선정 착수', 'journals.html#journal-05'], ['6회차 적격 검토', 'journals.html#journal-06']]],
       ['기록 기준', [['수행결과(1회차)', '#results'], ['수행일지와 증빙', '#records']]],
     ]],
   ];
