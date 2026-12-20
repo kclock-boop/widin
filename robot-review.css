@@ -1,0 +1,31 @@
+
+.robot-workspace .work-links .button,.robot-workspace .work-cover-actions .button {width:auto;}
+.robot-architecture {padding:16px;border:1px solid #c6dce7;border-radius:9px;background:#f1f7fa;margin:12px 0 16px;}
+.robot-system-row {display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center;}
+.robot-system-row article,.robot-physical-row article {background:#fff;border:1px solid #cbdee9;border-radius:8px;padding:12px;min-width:0;}
+.robot-system-row article strong,.robot-physical-row article strong {display:block;font-size:14px;color:#215875;margin-bottom:5px;}
+.robot-system-row article small,.robot-physical-row article small {font-size:12px;color:#4a6e82;line-height:1.55;display:block;}
+.robot-system-row > span {color:#1b7369;font-weight:850;}
+.robot-system-caption {padding:9px;text-align:center;color:#27645d;background:#dfeee8;border:1px solid #c9e1d7;border-radius:6px;font-size:12px;font-weight:800;margin:10px 0;}
+.robot-physical-row {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;}
+.robot-physical-row article {position:relative;}
+.robot-physical-row article:not(:last-child)::after {content:'→';font-weight:900;color:#277b73;position:absolute;right:-10px;top:35%;z-index:1;}
+.robot-physical-row article:last-child {background:#eff8f2;border-color:#c4dfd0;}
+.robot-calc-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin:12px 0;}
+.robot-calc-grid article {border:1px solid #c8dfd7;border-radius:8px;background:#edf7f1;padding:11px;min-width:0;}
+.robot-calc-grid small {color:#41685f;font-weight:750;font-size:12px;line-height:1.5;}
+.robot-calc-grid strong {display:block;font-size:21px;color:#165c54;font-weight:900;margin:5px 0;overflow-wrap:anywhere;}
+.robot-calc-grid p {color:#4a6e76;font-size:12px;line-height:1.6;}
+.robot-workspace .interview-item .work-fields {margin-bottom:0;}
+@media (max-width:700px) {
+  .robot-architecture {padding:10px;}
+  .robot-system-row,.robot-physical-row {grid-template-columns:1fr;gap:5px;}
+  .robot-system-row > span {text-align:center;}
+  .robot-physical-row article:not(:last-child)::after {display:none;}
+}
+@media print {
+  .robot-architecture {padding:2mm;}
+  .robot-system-row {grid-template-columns:1fr auto 1fr auto 1fr;}
+  .robot-physical-row {grid-template-columns:repeat(5,minmax(0,1fr));}
+  .robot-calc-grid,.robot-architecture {break-inside:avoid;}
+}

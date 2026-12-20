@@ -6,10 +6,12 @@
       ['2차 현장진단 회의(안)', [['2차 회의 전체 안건', 'meeting-02.html'], ['1차 후속조치', 'meeting-02.html#carry-over'], ['대표 품목·LOT 추적', 'meeting-02.html#process-flow'], ['5개 기술 데이터 확인', 'meeting-02.html#data-review'], ['3차 추진계획 협의', 'meeting-02.html#decisions']]],
     ]],
     ['스마트공장 자료실', [
+      ['로봇활용 지원사업', [['2027년 로봇활용 제조혁신 지원사업', 'robot-review.html#funding']]],
       ['위딘 구축 사업계획', [['2027년 스마트공장 구축 사업계획서(안)', 'workbench.html#business-plan']]],
       ['공공 안내', [['스마트공장 자료실', '#library'], ['2027년 스마트공장 구축사업', '#smart-factory-2027'], ['스마트공장 사업관리시스템', 'https://www.smart-factory.kr/'], ['경남테크노파크', 'https://www.gntp.or.kr/biz/smartFactory']]],
     ]],
     ['기업 요청사항', [
+      ['로봇 구축 검토', [['로봇 중심 사업방향 및 신청 목적 연계', 'robot-review.html'], ['로봇·자동창고·AMR 연계 구성', 'robot-review.html#architecture'], ['로봇 도입 기업 면담·자료요청', 'robot-review.html#interview'], ['5개 기술과 로봇 연계', 'robot-review.html#strategy'], ['로봇 처리용량 및 KPI', 'robot-review.html#capacity'], ['단계별 구축 및 안전 검수', 'robot-review.html#roadmap']]],
       ['개선 실행계획서·구축방안 예시', [['전체 실행계획·통합 로드맵', 'execution-examples.html'], ['APS 실행계획', 'execution-examples.html#plan-aps'], ['AI 품질 실행계획', 'execution-examples.html#plan-ai'], ['예지보전 실행계획', 'execution-examples.html#plan-pdm'], ['AMR 실행계획', 'execution-examples.html#plan-amr'], ['디지털트윈 실행계획', 'execution-examples.html#plan-twin']]],
       ['가상 작성 예시', [['가상 현장진단·자동분석 전체', 'analysis-examples.html'], ['APS 예시', 'analysis-examples.html#example-aps'], ['AI 품질 예시', 'analysis-examples.html#example-ai'], ['예지보전 예시', 'analysis-examples.html#example-pdm'], ['AMR 예시', 'analysis-examples.html#example-amr'], ['디지털트윈 예시', 'analysis-examples.html#example-twin']]],
       ['AS-IS / TO-BE·개선효과 자동 분석', [['전체 자동 분석', 'proposal-analysis.html'], ['APS 분석', 'proposal-analysis.html#analysis-aps'], ['AI 품질 분석', 'proposal-analysis.html#analysis-ai'], ['예지보전 분석', 'proposal-analysis.html#analysis-pdm'], ['AMR 분석', 'proposal-analysis.html#analysis-amr'], ['디지털트윈 분석', 'proposal-analysis.html#analysis-twin']]],
