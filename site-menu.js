@@ -3,12 +3,14 @@
   const menus = [
     ['컨설팅 회의', [
       ['1차 킥오프', [['전체 안건', '#agenda'], ['기업소개', '#company'], ['12회차 수행계획', '#schedule'], ['현장순회', '#diagnosis'], ['공정별 현장진단 체크리스트', '#diagnosis-checklist'], ['토론 및 Q&A', '#decisions']]],
-      ['차기 회의', [['2차 현장진단 준비', '#next-visit']]],
+      ['2차 현장진단 회의(안)', [['2차 회의 전체 안건', 'meeting-02.html'], ['1차 후속조치', 'meeting-02.html#carry-over'], ['대표 품목·LOT 추적', 'meeting-02.html#process-flow'], ['5개 기술 데이터 확인', 'meeting-02.html#data-review'], ['3차 추진계획 협의', 'meeting-02.html#decisions']]],
     ]],
     ['스마트공장 자료실', [
+      ['위딘 구축 사업계획', [['2027년 스마트공장 구축 사업계획서(안)', 'workbench.html#business-plan']]],
       ['공공 안내', [['스마트공장 자료실', '#library'], ['2027년 스마트공장 구축사업', '#smart-factory-2027'], ['스마트공장 사업관리시스템', 'https://www.smart-factory.kr/'], ['경남테크노파크', 'https://www.gntp.or.kr/biz/smartFactory']]],
     ]],
     ['기업 요청사항', [
+      ['5개 기술 개선과제·AS-IS / TO-BE', [['전체 요구사항 및 개선효과', 'workbench.html#requirements'], ['APS 생산계획', 'workbench.html#request-aps'], ['AI 품질관리', 'workbench.html#request-ai'], ['예지보전', 'workbench.html#request-pdm'], ['AMR 공정물류', 'workbench.html#request-amr'], ['디지털트윈', 'workbench.html#request-twin'], ['공통 IT/OT·데이터 기반', 'workbench.html#request-foundation']]],
       ['회의 준비', [['신청 목적', '#purpose'], ['수요기업 준비사항', '#prep'], ['자료 담당자·기한 합의', '#decisions']]],
     ]],
     ['구축 사례', [
@@ -16,7 +18,8 @@
       ['국내 공급사 후보·평가', [['전체 공급사 및 평가표', '#suppliers'], ['AI 품질관리 공급사', '#suppliers-ai'], ['예지보전 공급사', '#suppliers-pdm'], ['APS 생산계획 공급사', '#suppliers-aps'], ['AMR 공정물류 공급사', '#suppliers-amr'], ['디지털트윈 공급사', '#suppliers-twin']]],
     ]],
     ['수행일지', [
-      ['1회차 기록', [['수행결과(1회차)', '#results'], ['수행일지와 증빙', '#records']]],
+      ['회차별 기록', [['1~12회차 수행일지', 'journals.html'], ['1회차 일지 작성', 'journals.html#journal-01'], ['2회차 일지 작성', 'journals.html#journal-02'], ['5회차 공급사 선정 착수', 'journals.html#journal-05'], ['6회차 적격 검토', 'journals.html#journal-06']]],
+      ['기록 기준', [['수행결과(1회차)', '#results'], ['수행일지와 증빙', '#records']]],
     ]],
   ];
 

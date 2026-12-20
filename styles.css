@@ -1087,3 +1087,14 @@ label.agenda-check-item, .agenda-check-item label { cursor: pointer; }
   .supplier-score-card { padding: 2mm; }
   .supplier-score-inputs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* Kickoff access to the consulting work records */
+.kickoff-worklinks { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #cbdde7; border-radius: 10px; background: #edf5f9; margin: 10px 0 0; }
+.kickoff-worklinks > strong { font-size: 13px; color: #24506b; font-weight: 850; }
+.kickoff-worklinks > div { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }
+.kickoff-worklinks a { display: grid; gap: 2px; background: #fff; border: 1px solid #c7dbe6; border-radius: 7px; color: #184f69; padding: 8px 9px; font-weight: 850; font-size: 13px; text-decoration: none; min-width: 0; }
+.kickoff-worklinks a:hover { border-color: #85bbaf; background: #edf8f4; }
+.kickoff-worklinks small { font-size: 11px; font-weight: 650; color: #547087; line-height: 1.4; }
+.kickoff-action-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+@media (max-width: 700px) { .kickoff-worklinks { grid-template-columns: 1fr; gap: 5px; } .kickoff-worklinks > div { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media print { .kickoff-worklinks, .kickoff-action-row { display: none !important; } }
