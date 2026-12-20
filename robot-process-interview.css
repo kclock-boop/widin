@@ -1,0 +1,45 @@
+.robot-process-interview .robot-priority-overview strong { font-size: 19px; }
+.robot-interview-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.robot-interview-panel > summary .robot-priority-tag { flex-shrink: 0; }
+.robot-interview-panel > summary .work-panel-status { font-size: 11px; white-space: normal; }
+.robot-interview-panel .interview-item {
+  scroll-margin-top: 12px;
+  margin: 11px 0;
+}
+.robot-interview-fields {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  padding-top: 11px;
+  border-top: 1px solid #dce8ed;
+}
+.robot-interview-fields .work-field:nth-child(-n+3) { grid-column: span 2; }
+.robot-interview-fields .work-field:nth-child(n+4) { grid-column: span 3; }
+.robot-interview-fields textarea { min-height: 60px; }
+.robot-process-interview [hidden] { display: none !important; }
+.robot-process-interview [data-core-toggle][aria-pressed="true"] {
+  background: #e1f2ec;
+  border-color: #2d8177;
+  color: #135f56;
+}
+.robot-process-interview .work-links > button { white-space: normal; }
+@media (max-width: 760px) {
+  .robot-interview-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .robot-interview-panel > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .robot-interview-panel > summary .work-panel-status { grid-column: 1; }
+  .robot-interview-panel > summary::after { grid-column: 2; }
+  .robot-interview-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .robot-interview-fields .work-field:nth-child(-n+3),
+  .robot-interview-fields .work-field:nth-child(n+4) { grid-column: span 2; }
+  .robot-interview-fields .work-field:nth-child(n+6) { grid-column: span 1; }
+}
+@media print {
+  .robot-interview-nav { display: none; }
+  .robot-process-interview .work-links { display: none !important; }
+  .robot-interview-fields { gap: 2mm; }
+  .robot-interview-fields textarea { min-height: 0; }
+  .robot-interview-panel .interview-item { break-inside: avoid; }
+}
