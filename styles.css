@@ -1089,6 +1089,50 @@ label.agenda-check-item, .agenda-check-item label { cursor: pointer; }
 }
 
 /* Kickoff access to the consulting work records */
+.kickoff-timetable { margin-top: 12px; border: 1px solid #b8cfe0; border-radius: 12px; background: #fff; scroll-margin-top: 12px; overflow: hidden; }
+.kickoff-timetable-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding: 14px 16px; background: #e8f1fa; }
+.kickoff-timetable-header h2 { font-size: clamp(21px, 1.4vw, 26px); line-height: 1.3; color: #163c5e; }
+.kickoff-timetable-header p { margin-top: 5px; font-size: 13px; font-weight: 750; color: #395b73; }
+.kickoff-timetable-all { padding: 6px 10px; background: #fff; border: 1px solid #b8cfe0; border-radius: 6px; color: #285b90; font-size: 12.5px; font-weight: 800; text-decoration: none; }
+.kickoff-timetable-columns, .kickoff-timetable-row { display: grid; grid-template-columns: minmax(132px, .58fr) minmax(0, 1.2fr) minmax(0, 1fr); }
+.kickoff-timetable-columns { color: #fff; background: #285b90; font-size: 13px; font-weight: 800; }
+.kickoff-timetable-columns > span { padding: 8px 12px; }
+.kickoff-timetable-rows { padding: 0; list-style: none; }
+.kickoff-timetable-row { font-size: 13px; line-height: 1.65; }
+.kickoff-timetable-row + .kickoff-timetable-row { border-top: 1px solid #d7e4ec; }
+.kickoff-timetable-row > div { min-width: 0; padding: 12px; }
+.kickoff-timetable-row > div + div { border-left: 1px solid #e1e9ef; }
+.kickoff-timetable-stage { background: #f0f6fa; }
+.kickoff-timetable-time { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #285b90; color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kickoff-timetable-stage h3 { margin: 5px 0 6px; color: #163c5e; font-size: 15px; line-height: 1.45; }
+.kickoff-timetable-row h4 { display: none; margin: 0 0 4px; font-size: 13px; color: #285b90; }
+.kickoff-timetable-row ul { padding-left: 16px; }
+.kickoff-timetable-row ul li + li { margin-top: 5px; }
+.kickoff-timetable-checks { background: #f6faf9; }
+.kickoff-timetable-checks li::marker { color: #087c70; }
+.kickoff-timetable-links { display: flex; flex-wrap: wrap; gap: 4px; }
+.kickoff-timetable-links a { padding: 3px 6px; border: 1px solid #bcd4df; border-radius: 4px; background: #fff; color: #075c53; font-size: 11.5px; font-weight: 800; text-decoration: none; line-height: 1.5; }
+.kickoff-timetable-links a:hover, .kickoff-timetable-all:hover { background: #e7f5f0; border-color: #87baad; text-decoration: underline; }
+@media (max-width: 700px) {
+  .kickoff-timetable-header { padding: 12px; }
+  .kickoff-timetable-columns { display: none; }
+  .kickoff-timetable-row { grid-template-columns: 1fr; }
+  .kickoff-timetable-row > div { padding: 10px 12px; }
+  .kickoff-timetable-row > div + div { border-left: 0; border-top: 1px solid #e1e9ef; }
+  .kickoff-timetable-row h4 { display: block; }
+  .kickoff-timetable-stage h3 { display: inline; margin-left: 7px; }
+  .kickoff-timetable-links { margin-top: 7px; }
+}
+@media print {
+  .kickoff-timetable { margin: 4mm 0; overflow: visible; }
+  .kickoff-timetable-columns, .kickoff-timetable-row { grid-template-columns: 26mm minmax(0, 1.2fr) minmax(0, 1fr); }
+  .kickoff-timetable-columns { display: grid; }
+  .kickoff-timetable-row { break-inside: avoid; font-size: 9pt; }
+  .kickoff-timetable-row > div { padding: 2mm; }
+  .kickoff-timetable-row h4, .kickoff-timetable-links, .kickoff-timetable-all { display: none; }
+  .kickoff-timetable-stage h3 { display: block; margin: 2mm 0 0; font-size: 10pt; }
+  .kickoff-timetable-time { color: #163c5e; background: transparent; padding: 0; }
+}
 .kickoff-worklinks { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid #cbdde7; border-radius: 10px; background: #edf5f9; margin: 10px 0 0; }
 .kickoff-worklinks > strong { font-size: 13px; color: #24506b; font-weight: 850; }
 .kickoff-worklinks > div { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 7px; }

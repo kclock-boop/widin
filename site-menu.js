@@ -2,7 +2,7 @@
   const nav = document.querySelector('.section-nav-inner');
   const menus = [
     ['컨설팅 회의', [
-      ['1차 킥오프', [['전체 안건', '#agenda'], ['기업소개', '#company'], ['12회차 수행계획', '#schedule'], ['회차별 세부 수행계획·준비자료·결과물', 'journals.html#journals'], ['현장순회', '#diagnosis'], ['1차 회의·현장진단 결과 입력', 'field-diagnosis.html'], ['현장진단 자동 분석', 'proposal-analysis.html'], ['가상 작성 예시', 'analysis-examples.html'], ['개선 실행계획서·단계별 구축방안 예시', 'execution-examples.html'], ['공정별 현장진단 체크리스트', '#diagnosis-checklist'], ['5개 기술 심층 면담·자료요청', 'workbench.html#interview'], ['토론 및 Q&A', '#decisions']]],
+      ['1차 킥오프', [['1차 회의 진행표·시간대별 질문', '#kickoff-agenda-plan'], ['전체 안건', '#agenda'], ['기업소개', '#company'], ['12회차 수행계획', '#schedule'], ['회차별 세부 수행계획·준비자료·결과물', 'journals.html#journals'], ['현장순회', '#diagnosis'], ['1차 회의·현장진단 결과 입력', 'field-diagnosis.html'], ['현장진단 자동 분석', 'proposal-analysis.html'], ['가상 작성 예시', 'analysis-examples.html'], ['개선 실행계획서·단계별 구축방안 예시', 'execution-examples.html'], ['공정별 현장진단 체크리스트', '#diagnosis-checklist'], ['5개 기술 심층 면담·자료요청', 'workbench.html#interview'], ['토론 및 Q&A', '#decisions']]],
       ['2차 현장진단 회의(안)', [['2차 회의 전체 안건', 'meeting-02.html'], ['1차 후속조치', 'meeting-02.html#carry-over'], ['대표 품목·LOT 추적', 'meeting-02.html#process-flow'], ['5개 기술 데이터 확인', 'meeting-02.html#data-review'], ['3차 추진계획 협의', 'meeting-02.html#decisions']]],
     ]],
     ['스마트공장 자료실', [

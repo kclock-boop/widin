@@ -6,12 +6,12 @@
   <meta name="description" content="창원 ㈜위딘 스마트공장 컨설팅 1차 킥오프 회의자료">
   <meta name="theme-color" content="#d8c7ae">
   <title>1차 킥오프 회의 | ㈜위딘 스마트공장 컨설팅</title>
-  <link rel="stylesheet" href="styles.css?v=widin-field-diagnosis">
+  <link rel="stylesheet" href="styles.css?v=kickoff-timetable">
   <link rel="stylesheet" href="chatbot.css">
   <script src="meeting.js?v=widin-real-cases" defer></script>
   <script src="diagnosis.js" defer></script>
   <script src="supplier-evaluation.js?v=1" defer></script>
-  <script src="site-menu.js?v=journal-roadmap" defer></script>
+  <script src="site-menu.js?v=kickoff-timetable" defer></script>
   <script src="notice-preview.js?v=pdf-arrow-keys" defer></script>
   <script src="chatbot-knowledge.js?v=journal-roadmap" defer></script>
   <script src="chatbot.js?v=widin-headquarters" defer></script>
@@ -46,6 +46,7 @@
     <div class="home-navigation">
       <div class="wrap">
         <div class="home-meeting-tools">
+          <a class="masthead-link" href="#kickoff-agenda-plan">1차 회의 시간표 ↓</a>
           <a class="masthead-link" href="#prep">수요기업 준비사항</a>
           <nav class="meeting-nav" aria-label="회의자료 회차 선택">
             <details class="meeting-picker" data-meeting="01">
@@ -97,6 +98,43 @@
         <button type="button" id="print" class="button outline">인쇄 / PDF</button>
       </div>
 
+      <section class="kickoff-timetable" id="kickoff-agenda-plan" aria-labelledby="kickoff-timetable-title">
+        <header class="kickoff-timetable-header">
+          <div>
+            <h2 id="kickoff-timetable-title">1차 킥오프 회의 진행표</h2>
+            <p>2026.12.21(월) 10:00~14:00 · 창원 본사 · 4시간 예정</p>
+          </div>
+          <a href="#agenda" class="kickoff-timetable-all">전체 8개 안건 보기 →</a>
+        </header>
+        <div class="kickoff-timetable-columns" aria-hidden="true"><span>시간 / 회의 순서</span><span>위딘 담당자에게 물어볼 질문</span><span>확인·합의할 사항 및 자료</span></div>
+        <ol class="kickoff-timetable-rows">
+          <li class="kickoff-timetable-row">
+            <div class="kickoff-timetable-stage"><span class="kickoff-timetable-time">10:00~10:30</span><h3>참석자 소개·기업 현황</h3><div class="kickoff-timetable-links"><a href="#kickoff">참석자 소개 →</a><a href="#company">기업소개 →</a></div></div>
+            <div class="kickoff-timetable-questions"><h4>주요 질문</h4><ul><li>경영진이 가장 개선하고 싶은 납기·품질·생산성·인력·안전 문제는?</li><li>ERP·MES·mWMS와 AutoStore, 협동로봇·AMR, 마킹·검사 로봇의 현재 운영성과와 애로는?</li></ul></div>
+            <div class="kickoff-timetable-checks"><h4>확인·합의 및 자료</h4><ul><li>기구축 시스템·로봇 현황, 실운영 여부와 개선 필요 구간</li><li>경영·생산·품질·설비·물류·IT/OT 책임자, 자료 제공 창구 및 현장 접근 범위</li></ul></div>
+          </li>
+          <li class="kickoff-timetable-row">
+            <div class="kickoff-timetable-stage"><span class="kickoff-timetable-time">10:30~11:10</span><h3>신청 목적·12회차 계획</h3><div class="kickoff-timetable-links"><a href="#purpose">신청 목적 →</a><a href="#schedule">수행계획 →</a><a href="robot-review.html#funding">2027 로봇 사업 →</a></div></div>
+            <div class="kickoff-timetable-questions"><h4>주요 질문</h4><ul><li>5개 기술 중 최우선 요구는? 기존 자동화에 추가할 센터리스·다연삭·CNC 투입/취출 및 공정 간 이송 후보는?</li><li>2027년 로봇활용 제조혁신 사업 참여 의향과 신규 적용 범위, 내부 의사결정 일정은?</li></ul></div>
+            <div class="kickoff-timetable-checks"><h4>확인·합의 및 자료</h4><ul><li>신청 목적, 대표 제품·LOT, 우선 진단 공정과 목표, 12회차 수행계획 및 5~6회차 공급사 선정 검토</li><li>기존 사업과 신규 범위, 신청자격·중복 여부 및 공고 마감(2027.1.21 17:00) 전 준비 일정</li></ul></div>
+          </li>
+          <li class="kickoff-timetable-row">
+            <div class="kickoff-timetable-stage"><span class="kickoff-timetable-time">11:10~12:30</span><h3>공정별 현장순회</h3><div class="kickoff-timetable-links"><a href="#diagnosis-checklist">공정 체크리스트 →</a><a href="robot-process-interview.html">로봇 현장 질문 →</a></div></div>
+            <div class="kickoff-timetable-questions"><h4>주요 질문</h4><ul><li>대표 엔드밀·드릴 LOT의 소재→연삭→CNC→세척·코팅→검사→포장/출하 흐름은? 어느 공정에서 대기·반복 작업·불량이 발생하는가?</li><li>작업자의 투입·취출 부담, 기존 로봇·AMR 인계, 품종 변경·이상 시 수동 복구는 어떻게 하는가?</li></ul></div>
+            <div class="kickoff-timetable-checks"><h4>확인·합의 및 자료</h4><ul><li>설비 모델·치수·중량, 작업/대기시간, 이송량, LOT 추적, 검사 기준과 공정별 병목</li><li>로봇 설치 가능 공간·그리퍼·지그·설비 인터록·안전 조건, 사진/기록 허용 범위</li></ul></div>
+          </li>
+          <li class="kickoff-timetable-row">
+            <div class="kickoff-timetable-stage"><span class="kickoff-timetable-time">12:30~13:20</span><h3>현장 결과·5개 기술 및 로봇 분석</h3><div class="kickoff-timetable-links"><a href="workbench.html#interview">5개 기술 면담 →</a><a href="field-diagnosis.html">5개 기술 진단 입력 →</a><a href="robot-analysis.html">로봇 진단 입력 →</a></div></div>
+            <div class="kickoff-timetable-questions"><h4>주요 질문</h4><ul><li>AI 품질의 검사 데이터·불량 라벨, 예지보전의 알람·고장 이력은 확보되는가?</li><li>APS의 긴급주문·배치 제약, AMR의 호출·인계 병목, 디지털트윈의 검증용 공정 실적은?</li><li>추가 로봇 PoC 대상과 품질·사이클타임·안전 검증 기준은?</li></ul></div>
+            <div class="kickoff-timetable-checks"><h4>확인·합의 및 자료</h4><ul><li>데이터 원본·샘플 기간·공통키, 현행 KPI(납기준수율·불량률·설비가동률·이송시간 등)와 목표</li><li>AS-IS/TO-BE 진단 근거, 자료 요청 항목·담당자·제공 기한, 우선 검증할 과제</li></ul></div>
+          </li>
+          <li class="kickoff-timetable-row">
+            <div class="kickoff-timetable-stage"><span class="kickoff-timetable-time">13:20~14:00</span><h3>토론·우선과제·후속 조치</h3><div class="kickoff-timetable-links"><a href="#decisions">토론 및 Q&amp;A →</a><a href="meeting-02.html">2차 회의 준비 →</a><a href="journals.html#result-input-01">1차 수행결과 입력 →</a></div></div>
+            <div class="kickoff-timetable-questions"><h4>주요 질문</h4><ul><li>우선 검토할 로봇·스마트공장 과제 1~2개와 필요한 공급사 기술 검증은?</li><li>2차 회의에서 어느 공정·LOT를 다시 볼 것인가? 자료 제공 담당자와 일정은?</li></ul></div>
+            <div class="kickoff-timetable-checks"><h4>확인·합의 및 자료</h4><ul><li>합의된 우선과제, 미확정 사항, 후속 담당자 및 기한, 2차 방문 일정·참석자</li><li>1차 실제 수행결과 기록 후 수행일지·결과보고서 자동작성 확인</li></ul></div>
+          </li>
+        </ol>
+      </section>
       <div class="kickoff-worklinks" aria-label="1차 회의 실무자료"><strong>1차 회의 실무자료</strong><div><a href="field-diagnosis.html">현장진단 결과 입력 <small>5개 기술 · 40항목</small></a><a href="workbench.html#interview">5개 기술 심층 면담 <small>40개 질문·자료·확인</small></a><a href="workbench.html#business-plan">2027 사업계획서 <small>협의용 초안</small></a><a href="journals.html#result-input-01">수행결과 입력 <small>일지·결과보고서 자동작성</small></a></div></div>
       <div class="meeting-layout" id="agenda">
         <section class="agenda" aria-labelledby="agenda-title">
