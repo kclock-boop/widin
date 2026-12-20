@@ -2,6 +2,7 @@
 const robotAnalysisCore = (() => {
   "use strict";
   const formatter = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 3 });
+  const storagePrefix = "widin:robot-analysis:01:";
 
   function exampleValue(process, sample, key) {
     if (key === "comparison") return sample.comparison || robotAnalysisOptions.comparison[0];
@@ -62,7 +63,8 @@ const robotAnalysisCore = (() => {
     const comparable = comparison === robotAnalysisOptions.comparison[0];
     const ratings = robotAnalysisCriteria.map(criterion => {
       const selected = read("rating-" + criterion.key);
-      const level = selected === "" ? null : Number(selected);
+      const parsed = Number(selected);
+      const level = selected !== "" && Number.isInteger(parsed) && parsed >= 0 && parsed <= 5 ? parsed : null;
       return { ...criterion, level, points: level === null ? null : level * criterion.weight / 5 };
     });
     const scoreComplete = ratings.every(rating => rating.level !== null);
@@ -131,8 +133,7 @@ const robotAnalysisCore = (() => {
     return ranked;
   }
 
-  function analyzeExample(process, sample) {
-    const read = key => exampleValue(process, sample, key);
+  function analyzeValues(process, read) {
     const numeric = key => {
       const raw = read(key);
       const present = raw !== "";
@@ -144,5 +145,9 @@ const robotAnalysisCore = (() => {
     return analyze(process, read, numeric);
   }
 
-  return { analyze, analyzeExample, exampleValue, metricValue, rank };
+  function analyzeExample(process, sample) {
+    return analyzeValues(process, key => exampleValue(process, sample, key));
+  }
+
+  return { storagePrefix, analyze, analyzeValues, analyzeExample, exampleValue, metricValue, rank };
 })();

@@ -1,0 +1,24 @@
+.robot-execution-live .work-cover-actions { max-width: 340px; }
+.robot-execution-live .work-links a { white-space: normal; max-width: 100%; }
+.live-execution-summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.live-execution-summary article strong { font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+.live-roadmap-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.live-roadmap-flow article strong { margin: 6px 0; }
+.robot-execution-live .live-task-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.robot-execution-live .work-info ul { margin: 7px 0; padding-left: 20px; }
+.robot-execution-live .work-info li { color: #345568; line-height: 1.65; font-size: 13px; }
+.robot-execution-live .execution-plan-panel[data-plan-mode="waiting"] > summary { background: #f5f7fa; }
+.robot-execution-live .execution-plan-panel[data-plan-mode="pending"] > summary { background: #fcf6e8; }
+@media (max-width: 850px) {
+  .live-execution-summary, .live-roadmap-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .live-roadmap-flow article:nth-child(even)::after { display: none; }
+}
+@media (max-width: 480px) {
+  .live-execution-summary, .live-roadmap-flow { grid-template-columns: 1fr; }
+  .robot-execution-live .work-cover-actions { max-width: 100%; }
+}
+@media print {
+  .robot-execution-live.execution-selected-print #live-execution-plans > :not(.execution-print-target) { display: none !important; }
+  .robot-execution-live.execution-selected-print #plans > :not(#live-execution-plans) { display: none !important; }
+  .robot-execution-live .execution-plan-panel .work-callout { break-inside: avoid; }
+}

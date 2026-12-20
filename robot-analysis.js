@@ -2,7 +2,7 @@
   "use strict";
 
   const exampleMode = document.body.hasAttribute("data-robot-example");
-  const prefix = "widin:robot-analysis:01:";
+  const prefix = robotAnalysisCore.storagePrefix;
   const workbookPrefix = "widin:consulting-workbook:";
   const notice = document.querySelector("[data-analysis-storage]");
   const normalNotice = notice.textContent;
@@ -97,7 +97,8 @@
       '<a href="robot-suppliers.html#eval-' + process.key + '">이 공정 공급사 평가</a>' +
       '<a href="' + (exampleMode ? "robot-analysis.html" : "robot-analysis-examples.html") + '#analysis-' +
       process.key + '">' + (exampleMode ? "이 공정 실제 진단 입력" : "이 공정 가상 입력 예시") + '</a>' +
-      '<a href="robot-execution-examples.html#plan-' + process.key + '">이 공정 가상 실행계획·구축방안</a></div></div>' +
+      '<a href="' + (exampleMode ? "robot-execution-examples.html" : "robot-execution.html") + '#plan-' + process.key +
+      '">' + (exampleMode ? "이 공정 가상 실행계획·구축방안" : "이 공정 실제 실행계획 자동작성") + '</a></div></div>' +
       '<h3>1. ' + (exampleMode ? "가상" : "실제") + ' 현장진단·목표 및 근거</h3><div class="work-fields">' +
       selectField("state", "현재 자동화 상태", robotAnalysisOptions.state) +
       selectField("scope", "기존 자산 활용·신규 임무 판정", robotAnalysisOptions.scope) +
