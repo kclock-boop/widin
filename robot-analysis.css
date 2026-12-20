@@ -1,3 +1,4 @@
+.robot-analysis-workspace .work-links a { white-space: normal; max-width: 100%; }
 .robot-analysis-workspace .work-cover-actions {
   max-width: 340px;
   flex-shrink: 0;

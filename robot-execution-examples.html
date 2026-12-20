@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="㈜위딘 가상 로봇 현장진단·자동분석 결과 기반 공정별 개선 실행계획서 및 단계별 로봇 구축방안">
+<title>로봇 개선 실행계획서·단계별 구축방안 예시 | ㈜위딘</title>
+<link rel="stylesheet" href="styles.css?v=widin-field-diagnosis"><link rel="stylesheet" href="consulting-workspace.css?v=7"><link rel="stylesheet" href="robot-review.css?v=2"><link rel="stylesheet" href="robot-process.css?v=1"><link rel="stylesheet" href="robot-analysis.css?v=2"><link rel="stylesheet" href="robot-execution.css?v=1">
+<script src="robot-analysis-data.js?v=1" defer></script><script src="robot-analysis-core.js?v=1" defer></script><script src="robot-analysis-example-data.js?v=1" defer></script><script src="robot-execution-data.js?v=1" defer></script><script src="robot-execution.js?v=1" defer></script></head>
+<body class="consulting-workspace robot-workspace robot-execution-workspace" data-robot-execution-example>
+<header class="work-navbar" id="top"><div class="work-wrap"><a class="work-brand" href="index.html"><img src="assets/widin-logo.png" width="211" height="92" alt="WIDIN"><strong>㈜위딘</strong><span>스마트공장 컨설팅</span></a><nav aria-label="컨설팅 자료"><a href="index.html">1차 킥오프</a><a href="robot-analysis.html">실제 현장진단</a><a href="robot-analysis-examples.html">가상 자동분석</a><a href="robot-execution-examples.html" aria-current="page">실행계획·구축방안</a><a href="robot-suppliers.html">공급사 선정</a></nav></div></header>
+<main class="work-wrap">
+<header class="work-cover"><div><p class="work-eyebrow">2026년 경남형 스마트공장 컨설팅 · 2027년 이후 제조로봇 확산</p><h1>로봇 개선 실행계획서 및 단계별 구축방안</h1><p>가상 진단 결과 → 자동 우선순위 → 공정별 개선과제 → PoC 및 단계별 구축</p><small>가상 검토안 · 박장현, 강사회 / 13개 공정·52개 실행과제</small></div><div class="work-cover-actions"><button type="button" class="button primary" data-execution-export>실행계획 CSV</button><button type="button" class="button outline" data-execution-print>인쇄 / PDF</button></div></header>
+<div class="work-callout example-warning robot-execution-notice"><strong>가상 자동분석 기본값을 사용한 실행계획서 작성 예시</strong><p>13개 공정의 가상 진단·KPI 목표·기술성 평가 기본값에 동일한 자동분석 계산을 적용합니다. 일정, 담당 역할, 공급사 후보 및 단계별 실증 목표는 가상 협의안이며 실제 위딘의 성과나 확정 도입계획은 아닙니다. 기구축 로봇의 활용 개선 및 신규 사업 범위는 기업의 실제 진단·PoC·품질/안전 확인 후 결정합니다.</p><div class="work-links"><a href="robot-analysis-examples.html">가상 입력·자동분석 결과 확인 →</a><a href="robot-analysis.html">실제 공정별 현장진단 입력 →</a><a href="robot-process-interview.html">1차 면담·자료요청 →</a></div></div>
+<nav class="work-jump" aria-label="실행계획 이동"><a href="#overview">가상 종합 실행계획</a><a href="#roadmap">우선순위별 구축 로드맵</a><a href="#plans">13개 공정별 개선 실행계획서</a><a href="#implementation-check">사업 추진·검수</a></nav>
+<section id="overview" class="work-section"><header class="work-section-heading"><div><h2>가상 13개 공정 자동분석과 실행방향 종합</h2><p>공정별 기술평가 결과와 해당 공정의 비교조건·검증 상태를 반영해 다음 단계를 제안합니다.</p></div></header>
+<div class="robot-priority-overview" id="execution-summary"></div>
+<div class="work-table-wrap"><table class="work-table execution-overview-table"><thead><tr><th scope="col">구분 / 자동 순위</th><th scope="col">공정</th><th scope="col">기술점수 및 판단</th><th scope="col">대표 가상 KPI(AS-IS → 목표)</th><th scope="col">개선 실행방향</th></tr></thead><tbody id="execution-overview"></tbody></table></div>
+<p class="work-muted">기구축 활용 개선은 신규 순위에서 제외됩니다. 신규 범위·PoC 계획이 미확정된 후보는 점수를 계산해 두되 순위를 보류합니다. 비교조건이 미확정된 KPI는 단순 차이로 표시하며 실제 목표 확정은 기업과 협의합니다.</p></section>
+<section id="roadmap" class="work-section"><header class="work-section-heading"><div><h2>우선순위별 단계별 로봇 구축 로드맵</h2><p>기구축 설비를 기반으로 단일 제조셀·공정간 이송을 실증하고 검증된 셀과 시스템의 확장 범위를 결정합니다.</p></div></header>
+<div class="robot-roadmap-flow" id="execution-stage-flow"></div>
+<div class="work-table-wrap"><table class="work-table execution-roadmap-table"><thead><tr><th scope="col">구축 단계 및 시점(제안)</th><th scope="col">해당 공정</th><th scope="col">주요 구축 내용</th><th scope="col">다음 단계 진입조건</th></tr></thead><tbody id="execution-roadmap"></tbody></table></div>
+<div class="work-info"><strong>2027년 대표 신규 과제 검토</strong><p>첫 제조셀 후보 CNC와 현 AMR 인계(1·2순위)를 함께 설계하되, 기존 로봇/AMR·자동창고의 기능과 중복되지 않는 신규 투입·취출 및 제조공정간 인계를 기업과 분리 확정합니다. 실증 결과로 센터리스·다연삭, 이어 후공정/검사·포장 확대 조건을 검토합니다. 동일 점수라도 상류 공정의 안정화, 실제 업무 의존성과 기존 설비 호환을 반영해 구축 순서를 조정합니다.</p><p><a href="robot-review.html#funding">로봇활용 제조혁신 지원사업 검토</a> · <a href="robot-process-roadmap.html#roadmap">기구축 자산 기반 로봇 로드맵</a></p></div></section>
+<section id="plans" class="work-section"><header class="work-section-heading"><div><h2>공정별 개선 실행계획서 및 구축 실행단계</h2><p>공정별 가상 AS-IS/TO-BE 및 KPI, 담당 역할, 실행과제·산출물·진입조건과 주요 리스크를 연결합니다.</p></div></header>
+<div class="work-links"><button class="button outline" type="button" data-expand-execution>모든 공정 펼치기</button><button class="button outline" type="button" data-collapse-execution>모든 공정 접기</button></div>
+<nav class="interview-nav execution-process-nav" id="execution-nav" aria-label="공정별 실행계획 이동"></nav>
+<div id="execution-plans"></div></section>
+<section id="implementation-check" class="work-section"><header class="work-section-heading"><div><h2>12회차 컨설팅과 신규 로봇 구축 준비</h2><p>기존 컨설팅 수행계획에 따라 5~6회차 공급사 선정 착수 및 신규 로봇 실증·검수 범위를 구체화합니다.</p></div></header>
+<div class="work-table-wrap"><table class="work-table"><thead><tr><th scope="col">컨설팅 회차</th><th scope="col">수행 활동</th><th scope="col">주요 협의 산출물</th></tr></thead><tbody>
+<tr><th scope="row">1~4회차 · 착수 및 진단</th><td>기구축 운전·검수 범위 및 자산 조사, 대표 품목·공정의 39개 KPI 실측, 신규 임무·현장 애로·우선순위 확정.</td><td>현장진단표·공정/장비 맵·AS-IS/TO-BE·신규/기존 범위 대조표·자동 기술점수</td></tr>
+<tr><th scope="row">5~6회차 · 공급사 검토</th><td>동일 신규 기능·평가 범위 기준 RFI 및 기존 SI/OEM 협의, 국내 후보 기술 제안·유사 검수 증빙·실증 조건 확인.</td><td>로봇/치구·기존 인터페이스 사양서, 역할 분담 및 공정별 100점 선정 평가표·PoC 계획</td></tr>
+<tr><th scope="row">7~9회차 · 실증 및 검증</th><td>대표/경계 SKU·동일 부하 및 품질 조건·안전 인터록·오류/수동 복구·LOT 추적의 실제 시험. 조건 미확정 공정의 보완 확인.</td><td>실증·KPI·품질·안전·예외복구 성적서 및 비교 평가자료</td></tr>
+<tr><th scope="row">10~12회차 · 실행계획 합의</th><td>기업·공급사·설비 OEM 책임, 목표 및 검수 조건, 대표 셀/AMR 인계·확산 순서·데이터 표준·운영 교육 및 기존 자산 활용을 합의.</td><td>실제 실행계획/단계별 로드맵·공급사/공정 범위·검수 조건·경영진 승인/후속조치</td></tr>
+</tbody></table></div>
+<div class="work-info"><strong>공통 검수 원칙 및 운영 인수</strong><p>설비별 OEM 신호, 기존 자산 재사용, 품목/LOT/작업 ID 추적, CT/품질·안전·품종전환·피크·장애/수동복구를 사전 합의한 조건으로 검증합니다. FAT(공급기업 검증)·SAT(현장 검증) 이후 승인 KPI, 로봇/제어 프로그램·인터페이스 명세, 레시피/그리퍼·안전/작업표준·교육 및 보전, 지원 책임을 기업에 인수인계합니다. 가상 목표 값으로 자동으로 실제 성과를 인정하지 않으며 실제 데이터와 검증 결과에 따라 단계 진입/보완을 결정합니다.</p></div>
+<div class="work-links"><a href="robot-process-interview.html">공정별 기업 질문·요청자료</a><a href="robot-analysis.html">실제 진단·우선순위 자동분석</a><a href="robot-suppliers.html#selection">공급사 100점 비교평가</a><a href="robot-analysis-examples.html#ranking">가상 순위 근거</a></div>
+</section>
+</main><footer class="work-footer"><div class="work-wrap"><a href="index.html">← 1차 킥오프 대시보드</a><a href="robot-analysis-examples.html">가상 현장진단·자동분석 예시</a><a href="#top">맨 위로</a></div></footer></body></html>

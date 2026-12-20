@@ -1,4 +1,4 @@
-// Training values only. Loaded exclusively by robot-analysis-examples.html.
+// Training values only. Loaded exclusively by fictional example and execution-plan pages.
 const robotAnalysisExamples = {
   material: {
     state: "기존 로봇·자동화 운영", scope: "기존 활용·운영 개선", safety: "PoC 안전·품질 검증계획 합의",

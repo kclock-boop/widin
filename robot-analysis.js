@@ -96,7 +96,8 @@
       '<a href="robot-process-roadmap.html#process-' + process.key + '">공정 후보 및 기존 수동 평가</a>' +
       '<a href="robot-suppliers.html#eval-' + process.key + '">이 공정 공급사 평가</a>' +
       '<a href="' + (exampleMode ? "robot-analysis.html" : "robot-analysis-examples.html") + '#analysis-' +
-      process.key + '">' + (exampleMode ? "이 공정 실제 진단 입력" : "이 공정 가상 입력 예시") + '</a></div></div>' +
+      process.key + '">' + (exampleMode ? "이 공정 실제 진단 입력" : "이 공정 가상 입력 예시") + '</a>' +
+      '<a href="robot-execution-examples.html#plan-' + process.key + '">이 공정 가상 실행계획·구축방안</a></div></div>' +
       '<h3>1. ' + (exampleMode ? "가상" : "실제") + ' 현장진단·목표 및 근거</h3><div class="work-fields">' +
       selectField("state", "현재 자동화 상태", robotAnalysisOptions.state) +
       selectField("scope", "기존 자산 활용·신규 임무 판정", robotAnalysisOptions.scope) +
@@ -142,18 +143,7 @@
   }
 
   function exampleValue(entry, key) {
-    const sample = exampleByKey[entry.process.key];
-    if (key === "comparison") return sample.comparison || robotAnalysisOptions.comparison[0];
-    if (key.startsWith("rating-")) {
-      const index = robotAnalysisCriteria.findIndex(criterion => "rating-" + criterion.key === key);
-      return String(sample.levels[index]);
-    }
-    if (key.startsWith("base-") || key.startsWith("target-")) {
-      const [phase, ...parts] = key.split("-");
-      const index = entry.process.metrics.findIndex(metric => metric[0] === parts.join("-"));
-      return String(sample.values[index][phase === "base" ? 0 : 1]);
-    }
-    return sample[key] ?? "";
+    return robotAnalysisCore.exampleValue(entry.process, exampleByKey[entry.process.key], key);
   }
 
   function storageKey(entry, field) {
@@ -194,110 +184,8 @@
     return { value: present && !invalid ? field.valueAsNumber : null, present, invalid };
   }
 
-  function metricValue(value, unit) {
-    return value === null ? "미기재" : formatter.format(value) + (unit === "%" ? "%" : " " + unit);
-  }
-
-  function analyzeMetric(entry, metric, comparable) {
-    const [key, name, unit, direction, definition] = metric;
-    const base = numeric(entry, "base-" + key);
-    const target = numeric(entry, "target-" + key);
-    const valid = base.value !== null && target.value !== null;
-    const result = { key, name, unit, direction, definition, base: base.value, target: target.value, valid, comparable, hasInput: base.present || target.present,
-      label: base.invalid || target.invalid ? "입력 범위 확인" : "기준·목표 입력 대기", kind: "missing" };
-    if (!valid) return result;
-
-    const delta = Math.round((target.value - base.value) * 1e9) / 1e9;
-    const favorable = direction === "low" ? delta < 0 : delta > 0;
-    const movement = delta === 0 ? "변화 없음" : formatter.format(Math.abs(delta)) +
-      (unit === "%" ? "%p" : " " + unit) + (delta < 0 ? " 감소" : " 증가");
-    let relative = "";
-    if (unit !== "%" && delta !== 0) {
-      if (base.value !== 0) {
-        const ratio = Math.abs(delta) / base.value * 100;
-        relative = Number.isFinite(ratio) ? " (" + formatter.format(ratio) + "%)" : " (상대율 산정 불가)";
-      } else relative = " (기준 0, 상대율 미산정)";
-    }
-    const kind = !comparable ? "check" : delta === 0 ? "same" : favorable ? "improve" : "worse";
-    const descriptor = !comparable ? "단순 차이·비교조건 확인" :
-      delta === 0 ? "동일 목표" : favorable ? "개선 목표" : "악화 목표·확인 필요";
-    result.kind = kind;
-    result.label = descriptor + " · " + movement + relative;
-    return result;
-  }
-
   function analyze(entry) {
-    const { process } = entry;
-    const state = fieldValue(entry, "state");
-    const scope = fieldValue(entry, "scope");
-    const safety = fieldValue(entry, "safety");
-    const comparison = fieldValue(entry, "comparison");
-    const representative = fieldValue(entry, "representative");
-    const observed = fieldValue(entry, "observed");
-    const evidence = fieldValue(entry, "evidence");
-    const target = fieldValue(entry, "target");
-    const owner = fieldValue(entry, "owner");
-    const comparable = comparison === robotAnalysisOptions.comparison[0];
-    const ratings = robotAnalysisCriteria.map(criterion => {
-      const selected = fieldValue(entry, "rating-" + criterion.key);
-      const level = selected === "" ? null : Number(selected);
-      return { ...criterion, level, points: level === null ? null : level * criterion.weight / 5 };
-    });
-    const scoreComplete = ratings.every(rating => rating.level !== null);
-    const total = scoreComplete ? ratings.reduce((sum, rating) => sum + rating.points, 0) : null;
-    const metrics = process.metrics.map(metric => analyzeMetric(entry, metric, comparable));
-    const validMetrics = metrics.filter(metric => metric.valid);
-    const entered = !!(state || scope || safety || comparison || representative || observed || evidence || target || owner ||
-      ratings.some(rating => rating.level !== null) || metrics.some(metric => metric.hasInput));
-    const existing = scope === robotAnalysisOptions.scope[0];
-    const newScope = scope === robotAnalysisOptions.scope[1];
-    const safetyConfirmed = safety === robotAnalysisOptions.safety[0];
-    const evidenceComplete = !!(representative && observed && evidence && state && state !== "미확인");
-    const eligible = scoreComplete && newScope && safetyConfirmed && evidenceComplete;
-    let decision;
-    if (existing) decision = safety === robotAnalysisOptions.safety[3] ? "기구축 활용 보류" :
-      safetyConfirmed ? "기구축 활용 개선" : "기구축 활용 개선·검증계획 확인";
-    else if (scope === robotAnalysisOptions.scope[3] || safety === robotAnalysisOptions.safety[3]) decision = "적용 보류";
-    else if (!entered) decision = "현장진단 입력 대기";
-    else if (!newScope) decision = "기존·신규 범위 확인 필요";
-    else if (!safetyConfirmed) decision = "PoC·안전/품질 계획 선행 확인";
-    else if (!evidenceComplete) decision = "대표 품목·설비 및 현장 근거 확인 필요";
-    else if (!scoreComplete) decision = "다섯 진단항목 평가 미완료";
-    else decision = total >= 80 ? "1차 PoC 우선 검토" : total >= 60 ? "2차 기술 검토" : "후속 보완 검토";
-
-    const asis = entered ? [
-      "자동화 상태 · " + (state || "미확인"),
-      "대표 대상 · " + (representative || "미기재"),
-      "현장 결과 · " + (observed || "관측 내용 입력 필요"),
-      "실측 근거 · " + (evidence || "자료 확인 필요"),
-      ...metrics.filter(metric => metric.base !== null).map(metric => metric.name + " " + metricValue(metric.base, metric.unit)),
-    ].join("\n") : "현장 결과 입력 대기\n사전 확인 대상 · " + process.existing;
-
-    const proposed = existing ? process.optimize : process.proposal;
-    const tobe = [
-      existing ? decision : scope === robotAnalysisOptions.scope[3] || safety === robotAnalysisOptions.safety[3] ?
-        "적용 보류 · 추가 확인" : newScope ? "신규 로봇 적용 검토안" : "사전 구축 후보 · 현장 범위 확인 필요",
-      proposed,
-      target ? "담당자 협의 목표 · " + target : "현장 협의 목표 입력 필요",
-      ...metrics.filter(metric => metric.target !== null).map(metric => metric.name + " 목표 " + metricValue(metric.target, metric.unit)),
-    ].join("\n");
-    const actions = {
-      impact: "실제 공수·대기·불량·작업부담과 개선 목표의 실측 근거를 확보",
-      repeat: "반복량·제품군·예외품목·치구 전환 조건과 표준작업을 확인",
-      fit: "대표/경계 제품의 전용 그리퍼·정밀취급·장비 인터록·품질/안전 PoC를 보완",
-      reuse: "기존 로봇·AMR·설비/OEM·MES/WES 담당자와 신규 인터페이스·오류복구 범위를 확인",
-      poc: "대표 SKU·설비 및 현장담당·시험조건·측정기준·공급사 역할과 일정을 확정",
-    };
-    const gaps = ratings.filter(rating => rating.level !== null && rating.level <= 2)
-      .map(rating => rating.label + " " + rating.level + "단계 · " + actions[rating.key]);
-    const followup = [
-      "공정 검증사항 · " + process.verify,
-      decision,
-      ...gaps,
-      !comparable ? "목표 비교조건(동일 품목/측정 정의·관측 기간)을 확인하세요." : "비교조건 확인 · 실제 목표 검증은 PoC/검수 후 수행.",
-    ].join("\n");
-    return { entry, state, scope, safety, comparison, representative, observed, evidence, target, owner, ratings, total,
-      metrics, validMetrics, entered, existing, eligible, decision, asis, tobe, proposed, followup, rank: null };
+    return { ...robotAnalysisCore.analyze(entry.process, key => fieldValue(entry, key), key => numeric(entry, key)), entry };
   }
 
   function loadPriorContext(result) {
@@ -404,10 +292,7 @@
 
   function updateAnalysis() {
     const results = panels.map(analyze);
-    const ranked = results.filter(result => result.eligible).sort((a, b) => b.total - a.total);
-    ranked.forEach((result, index) => {
-      result.rank = index && result.total === ranked[index - 1].total ? ranked[index - 1].rank : index + 1;
-    });
+    const ranked = robotAnalysisCore.rank(results);
     results.forEach(renderPanel);
     renderOverview(results);
     renderRanking(results, ranked);
