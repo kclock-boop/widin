@@ -278,6 +278,8 @@
   }
 
   function updatePanels() {
+    const hasJournalInput = record => [...record.querySelectorAll('[data-work-field]')].some(field =>
+      field.dataset.workField !== 'state' && (field.type === 'checkbox' ? field.checked : field.value.trim()));
     for (const panel of document.querySelectorAll('.work-panel')) {
       const record = panel.querySelector('[data-record]');
       const status = panel.querySelector('[data-panel-status]');
@@ -287,7 +289,7 @@
         status.textContent = getValue(scope, 'status') || '미확인';
       } else if (scope.startsWith('journal-')) {
         status.textContent = getValue(scope, 'state') ||
-          (getValue(scope, 'activities').trim() ? '작성 중' : '미작성');
+          (hasJournalInput(record) ? '작성 중' : '미작성');
       }
     }
     const element = document.querySelector('[data-journal-summary]');
@@ -296,8 +298,10 @@
       let reviewed = 0;
       for (const record of records.filter(item => item.dataset.record.startsWith('journal-'))) {
         const scope = record.dataset.record;
-        if (['date', 'activities', 'findings', 'actions'].some(key => getValue(scope, key).trim())) started++;
-        if (['검토 완료', '제출 완료'].includes(getValue(scope, 'state'))) reviewed++;
+        if (hasJournalInput(record)) {
+          started++;
+          if (['검토 완료', '제출 완료'].includes(getValue(scope, 'state'))) reviewed++;
+        }
       }
       element.textContent = '기록 착수 ' + started + ' / 12 · 검토·제출 완료 ' + reviewed + ' / 12';
     }

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="위딘 12회차 실제 컨설팅 수행결과의 수행일지·회차별 및 누적 결과보고서 자동작성">
+  <title>수행일지·컨설팅 결과보고서 자동작성 | ㈜위딘</title>
+  <link rel="stylesheet" href="styles.css?v=widin-kickoff-review">
+  <link rel="stylesheet" href="consulting-workspace.css?v=report">
+  <link rel="stylesheet" href="consulting-report.css?v=3">
+  <script src="consulting-report-docx.js?v=1" defer></script>
+  <script src="consulting-report.js?v=3" defer></script>
+</head>
+<body class="consulting-workspace consulting-report">
+  <header class="work-navbar" id="top"><div class="work-wrap">
+    <a class="work-brand" href="index.html"><img src="assets/widin-logo.png" width="211" height="92" alt="WIDIN"><strong>㈜위딘</strong><span>스마트공장 컨설팅</span></a>
+    <nav aria-label="컨설팅 자료"><a href="index.html">대시보드</a><a href="index.html#schedule">12회차 수행계획</a><a href="journals.html">수행결과 입력</a><a href="consulting-report.html" aria-current="page">일지·결과보고서</a></nav>
+  </div></header>
+  <main class="work-wrap">
+    <header class="work-cover">
+      <div><p class="work-eyebrow">2026년 경남형 스마트공장 컨설팅지원사업</p><h1>수행일지 · 컨설팅 결과보고서</h1><p>회차별 실제 수행기록을 연결하여 문서를 자동 작성합니다.</p><small>㈜위딘 · 박장현, 강사회 · 12회차</small></div>
+      <div class="work-cover-actions"><a class="button primary" id="edit-round" href="journals.html#journal-01">수행결과 입력 / 수정</a><a class="button outline" href="journals.html#journals">전체 수행일지</a></div>
+    </header>
+    <p class="work-storage" id="report-storage" role="status">현재 브라우저의 실제 수행결과를 불러오는 중입니다.</p>
+    <section class="work-section report-controls" aria-label="문서 작성 및 선택">
+      <div class="report-progress" id="report-progress"></div>
+      <div class="report-picker">
+        <label class="work-field"><span>회차 선택</span><select id="report-round"></select></label>
+        <label class="work-field"><span>작성 문서</span><select id="report-kind"><option value="journal">회차별 수행일지</option><option value="round">회차별 컨설팅 결과보고서</option><option value="cumulative">12회차 누적 컨설팅 결과보고서</option></select></label>
+        <div class="report-actions">
+          <button type="button" class="button primary" id="report-word">Word 문서 저장</button>
+          <button type="button" class="button outline" id="report-text">TXT 저장</button>
+          <button type="button" class="button outline" id="report-print">인쇄 / PDF</button>
+        </div>
+      </div>
+      <div class="report-state" id="report-state" role="status"></div>
+      <p class="report-guidance">입력 자료를 바탕으로 자동 작성되는 검토용 초안입니다. 기존에 저장한 회차도 연계됩니다. 사진·서명 등 실제 증빙과 운영기관 제출 양식은 확인 후 첨부하세요.</p>
+    </section>
+    <article id="report-document" class="report-paper" aria-label="자동작성 문서"></article>
+  </main>
+  <footer class="work-footer"><div class="work-wrap"><a href="journals.html">← 회차별 수행결과 입력</a><a href="#top">맨 위로</a></div></footer>
+</body>
+</html>
