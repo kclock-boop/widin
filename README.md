@@ -23,6 +23,7 @@
 - 5개 기술 현장진단 전용 페이지 및 상단 바로가기(40개 항목 판정·실측·증빙·자료요청·후속조치·대표 수집 양식, 공통 1차 회의 결과와 면담·수행일지·차기 회의 연동)
 - 5개 기술 분야별 1차 심층 면담·자료요청표(40개 질문·요청 자료·핵심 확인, 답변 및 자료 상태·담당자/기한 기록, 별도 CSV·인쇄)
 - 1차 4시간 진행안, 2차 현장진단 회의(안), 5개 기술 분야 기업 요청사항/개선효과 기록 및 2027년 사업계획서(안), 12회차 수행일지(브라우저 저장·CSV·인쇄)
+- [1~12회차 전체 가상 수행결과](consulting-report.html?example=12&kind=journal#example-input) 및 [12회차 누적 최종 결과보고서 자동작성 예시](consulting-report.html?example=12&kind=cumulative#report-document) — 가상 48시간, 312개 입력·회차 선택/수정, KPI 및 공급사 조건부 검토·최종 로드맵; 실제 저장기록과 분리
 - [1회차 가상 수행결과 입력·자동작성 예시](consulting-report.html?example=1&kind=journal#example-input) — 실제 저장기록과 분리된 26개 교육용 입력값, 수정·초기화 및 가상 표시 Word/TXT/PDF 예시
 - [자동 수행일지·컨설팅 결과보고서](consulting-report.html) — 실제 12회차 수행기록과 AS-IS/TO-BE·확인/예상 개선효과·로드맵·증빙·후속조치 연계, 회차별·누적 보고서, Word(.docx)·TXT·PDF 인쇄
 - [12회차 상세 수행계획 PDF(12쪽)](assets/widin-12-session-detail.pdf) 및 [회차별 수행일지](journals.html) — 권장 참석자, 세부 수행내용, 위딘·컨설턴트 준비자료, 예정 결과물, 완료 기준, 연계 양식 및 실제 수행 기록

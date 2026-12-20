@@ -42,10 +42,11 @@ window.widinReportDocx = (() => {
     const sections = model.sections.map(section => paragraph(section.heading, "Heading1") + section.items.map(item =>
       item.type === "table" ? tableXml(item) + paragraph("", "Spacer") :
         paragraph(item.label, "Heading2") + paragraph(item.value)).join("")).join("");
-    return declaration + '<w:document xmlns:w="' + word + '"><w:body>' +
+    return declaration + '<w:document xmlns:w="' + word + '" xmlns:r="' + officeRelationships + '"><w:body>' +
       paragraph(model.title, "Title") + paragraph(model.subtitle, "Subtitle") + sections +
       paragraph(model.footer || "자동작성 검토용 초안 · 실제 증빙 기준 · 제출 전 확인", "Subtitle") +
-      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1278" w:bottom="1134" w:left="1278" w:header="425" w:footer="425" w:gutter="0"/></w:sectPr></w:body></w:document>';
+      '<w:sectPr>' + (model.footer ? '<w:headerReference w:type="default" r:id="rId2"/>' : "") +
+      '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1278" w:bottom="1134" w:left="1278" w:header="425" w:footer="425" w:gutter="0"/></w:sectPr></w:body></w:document>';
   }
   function stylesXml() {
     const font = '<w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic"/>';
@@ -123,13 +124,18 @@ window.widinReportDocx = (() => {
     return new Blob([...chunks, ...central, end], { type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
   }
   function create(model) {
-    return zip([
-      ["[Content_Types].xml", declaration + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    const headerType = model.footer ? '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' : "";
+    const headerRelation = model.footer ? '<Relationship Id="rId2" Type="' + officeRelationships + '/header" Target="header1.xml"/>' : "";
+    const files = [
+      ["[Content_Types].xml", declaration + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' + headerType + '</Types>'],
       ["_rels/.rels", declaration + '<Relationships xmlns="' + relationships + '"><Relationship Id="rId1" Type="' + officeRelationships + '/officeDocument" Target="word/document.xml"/></Relationships>'],
-      ["word/_rels/document.xml.rels", declaration + '<Relationships xmlns="' + relationships + '"><Relationship Id="rId1" Type="' + officeRelationships + '/styles" Target="styles.xml"/></Relationships>'],
+      ["word/_rels/document.xml.rels", declaration + '<Relationships xmlns="' + relationships + '"><Relationship Id="rId1" Type="' + officeRelationships + '/styles" Target="styles.xml"/>' + headerRelation + '</Relationships>'],
       ["word/document.xml", documentXml(model)],
       ["word/styles.xml", stylesXml()]
-    ]);
+    ];
+    if (model.footer) files.push(["word/header1.xml", declaration + '<w:hdr xmlns:w="' + word + '">' +
+      paragraph("교육용 가상 예시 · 제출용 자료 아님", "TableText", true) + "</w:hdr>"]);
+    return zip(files);
   }
   return { create };
 })();

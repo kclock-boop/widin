@@ -7,6 +7,7 @@
 .report-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .report-actions .button { min-height: 37px; padding: 7px 11px; font-size: 12px; width: auto; }
 .consulting-report .work-cover-actions .button { width: auto; }
+.consulting-report .work-cover-actions { max-width: 470px; }
 .report-state { border: 1px solid #c6ded5; background: #edf7f1; color: #165b50; border-radius: 7px; padding: 10px 12px; margin-top: 13px; font-size: 13px; line-height: 1.65; }
 .report-state[data-unready="true"] { border-color: #e7d6ba; background: #fbf5e9; color: #75531f; }
 .report-guidance { margin: 10px 0 0; font-size: 12px; line-height: 1.65; color: #527085; }
@@ -19,10 +20,20 @@
 .report-example-input .example-checkbox { display: flex; align-items: center; gap: 8px; }
 .report-example-input .example-checkbox input[type="checkbox"] { width: 18px; height: 18px; min-height: 18px; accent-color: #8d641f; }
 .report-example-input .report-actions { margin-top: 16px; }
+.example-round-button { display: grid; gap: 4px; text-align: left; padding: 10px; color: #25536f; font: inherit; background: #f4f8fb; border: 1px solid #c7dce7; border-radius: 7px; cursor: pointer; min-width: 0; }
+.example-round-button strong { color: #245987; font-size: 13px; }
+.example-round-button small { color: #48667b; line-height: 1.45; font-size: 11px; }
+.example-round-button[aria-pressed="true"] { border-color: #ad7728; background: #fff2dc; color: #794e12; }
+.example-round-button[aria-pressed="true"] strong { color: #794e12; }
+.example-round-button:focus-visible { outline: 2px solid #13766b; outline-offset: 2px; }
+#example-round-nav { margin: 12px 0; }
+#example-selected-round { background: #eaf3f8; border-radius: 6px; padding: 9px 12px; }
 .report-example-mode .report-document-header { border-bottom-color: #a77427; }
 .report-example-mode .report-document-header small { color: #8b550f; font-weight: 850; }
 .report-example-mode .report-document-footer { color: #8b550f; font-weight: 750; }
-#report-example-link[hidden], #report-example-notice[hidden], #example-input[hidden] { display: none !important; }
+#report-example-link[hidden], #report-all-example-link[hidden], #report-example-notice[hidden], #example-input[hidden],
+#example-round-nav[hidden], #example-selected-round[hidden], #example-final-link[hidden],
+#example-reset-all[hidden], #example-cumulative[hidden] { display: none !important; }
 .report-paper { background: #fff; color: #243d50; border: 1px solid #cbdce7; border-radius: 10px; padding: clamp(18px,4vw,45px); max-width: 980px; margin: 0 auto 22px; min-width: 0; overflow-wrap: anywhere; }
 .report-document-header { border-bottom: 3px solid #235987; padding-bottom: 18px; margin-bottom: 20px; }
 .report-document-header > p { margin: 0 0 7px; color: #4c718a; font-weight: 750; font-size: 13px; }
@@ -56,6 +67,7 @@ body[data-workspace="journals.html"] .work-cover-actions .button { width: auto; 
   .report-table th,.report-table td { padding: 6px; }
 }
 @media print {
+  .report-example-mode .report-paper { page: sample-report; }
   .consulting-report .work-cover, .consulting-report .report-controls, .consulting-report .work-storage { display: none !important; }
   .consulting-report .report-example-notice, .consulting-report .report-example-input { display: none !important; }
   .consulting-report .report-paper { margin: 0; padding: 0; border: 0; border-radius: 0; max-width: none; }
@@ -70,4 +82,11 @@ body[data-workspace="journals.html"] .work-cover-actions .button { width: auto; 
   .report-table thead { display: table-header-group; }
   .report-table tr { break-inside: avoid; }
   .journal-input-heading .work-links { display: none !important; }
+}
+@page sample-report {
+  @bottom-center {
+    content: "교육용 가상 예시 · 제출용 자료 아님";
+    color: #9a641f;
+    font-size: 8pt;
+  }
 }

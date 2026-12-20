@@ -27,11 +27,15 @@
   const empty = "미입력 / 확인 필요";
   const program = "2026년 경남형 스마트공장 컨설팅 지원사업";
   const params = new URLSearchParams(location.search);
-  const exampleMode = params.get("example") === "1";
-  const exampleValues = exampleMode ? { ...window.widinConsultingExample.values } : null;
+  const fullExample = params.get("example") === "12";
+  const exampleMode = fullExample || params.get("example") === "1";
+  const exampleSource = fullExample ? window.widinConsultingExample.allRounds : exampleMode ? [window.widinConsultingExample.values] : [];
+  const exampleValues = exampleSource.map(values => ({ ...values }));
+  const exampleRoundCount = exampleSource.length;
   const exampleNotice = "교육용 가상 예시 · 실제 수행사실 및 제출용 자료 아님";
   let model;
   let storageAvailable = true;
+  let syncExampleInput = () => {};
 
   const formatNumber = number => String(number).padStart(2, "0");
   const display = value => value || empty;
@@ -52,7 +56,7 @@
       const number = formatNumber(index + 1);
       const values = {};
       for (const field of fields) {
-        if (exampleMode) values[field] = index === 0 ? (exampleValues[field] || "").trim() : "";
+        if (exampleMode) values[field] = (exampleValues[index]?.[field] || "").trim();
         else {
           try { values[field] = (localStorage.getItem(prefix + "journal-" + number + ":" + field) || "").trim(); }
           catch { storageAvailable = false; values[field] = ""; }
@@ -88,19 +92,19 @@
     const v = record.values;
     return table([
       ["기업명", "㈜위딘"], ["수행 횟수", Number(record.number) + "회 / 총 12회"],
-      ["근무일자", display(v.date)], ["근무시간", timeLabel(record)],
+      [exampleMode ? "가상 근무일자" : "근무일자", display(v.date)], [exampleMode ? "가상 근무시간" : "근무시간", timeLabel(record)],
       ["수행 장소", display(v.place)], ["지원기업 담당자", display(v.contact)],
       ["DX코칭단", display(v.consultants)], ["수요기업 참석자·역할", display(v.participants)],
-      ["수행계획 주제", record.title], ["입력 기록 상태", record.status]
+      ["수행계획 주제", record.title], [exampleMode ? "가상 기록 상태" : "입력 기록 상태", record.status]
     ]);
   };
   function activityItems(record) {
     const v = record.values;
     return [
-      block("주요 내용", topic(record)), block("실제 수행업무내용", v.activities),
-      block("현장 확인·진단 결과", v.findings),
+      block("주요 내용", topic(record)), block(exampleMode ? "가상 수행업무내용" : "실제 수행업무내용", v.activities),
+      block(exampleMode ? "가상 현장 확인·진단 결과" : "현장 확인·진단 결과", v.findings),
       block("AS-IS (현행 문제·현장 기준)", v["as-is"]), block("TO-BE (협의된 개선 방향)", v["to-be"]),
-      block("실측·시연으로 확인된 개선효과 및 근거", v["verified-effect"]),
+      block(exampleMode ? "가상 PoC·검증 결과 및 근거" : "실측·시연으로 확인된 개선효과 및 근거", v["verified-effect"]),
       block("예상 개선효과 및 목표·가정", v["expected-effect"]),
       block("합의사항·결정 및 후속 조치", v.actions), block("컨설팅 결과물·증빙 목록", v.deliverables)
     ];
@@ -157,7 +161,7 @@
       filename: "위딘_" + record.number + "회차_컨설팅_결과보고서",
       sections: [
         section("1. 컨설팅 개요", meta(record),
-          block("해당 회차의 수행계획", record.title), block("실제 주요 내용", topic(record))),
+          block("해당 회차의 수행계획", record.title), block(exampleMode ? "가상 주요 내용" : "실제 주요 내용", topic(record))),
         ...reportSections(record, true)
       ]
     };
@@ -173,9 +177,23 @@
   }
   function buildCumulative(records) {
     const total = stats(records);
+    const finalRecord = records.find(record => record.number === "12" && record.recorded);
+    const complete = total.recorded.length === 12;
+    const summary = finalRecord ? [section("2. 최종 종합 결과 및 개선 실행방안",
+      block("최종 주요 내용", topic(finalRecord)),
+      block("종합 진단·우선 구축 방향", finalRecord.values.findings),
+      block("AS-IS (기준 상태)", finalRecord.values["as-is"]),
+      block("TO-BE (최종 개선방향)", finalRecord.values["to-be"]),
+      block(exampleMode ? "최종 가상 PoC·검증 결과 및 근거" : "최종 확인·검증 결과 및 근거", finalRecord.values["verified-effect"]),
+      block("예상 개선효과 및 KPI 목표", finalRecord.values["expected-effect"]),
+      block("공급사·사업 및 경영진 합의", finalRecord.values.actions),
+      block("최종 컨설팅 결과물", finalRecord.values.deliverables),
+      block("단계별 구축 로드맵", finalRecord.values.roadmap),
+      block("미해결 항목 및 인수인계", [finalRecord.values.remaining, finalRecord.values.owner, finalRecord.values.due, finalRecord.values.next].filter(Boolean).join("\n"))
+    )] : [];
     const rows = records.map(record => [record.number + "회차", record.title, display(record.values.date),
       record.minutes !== null && validDate(record.values.date) ? durationText(record.minutes) : "미확인",
-      record.recorded ? record.status : "실제 기록 미입력"]);
+      record.recorded ? record.status : (exampleMode ? "가상 기록 미입력" : "실제 기록 미입력")]);
     const missing = records.filter(record => !record.recorded).map(record => record.number + "회차").join(", ");
     const effects = key => total.recorded.filter(record => record.values[key]).map(record =>
       block(record.number + "회차 · " + record.title, record.values[key]));
@@ -187,24 +205,27 @@
       [record.values.roadmap, record.values.next].filter(Boolean).join("\n") || "미정"
     ]);
     return {
-      title: "스마트공장 컨설팅 누적 결과보고서",
+      title: complete ? "12회차 누적 스마트공장 컨설팅 최종 결과보고서" : "스마트공장 컨설팅 누적 결과보고서",
       subtitle: program + " · ㈜위딘 · 1~12회차 · 자동작성 검토용 초안",
-      filename: "위딘_12회차_누적_컨설팅_결과보고서",
+      filename: complete ? "위딘_12회차_누적_컨설팅_최종_결과보고서" : "위딘_12회차_누적_컨설팅_결과보고서",
       sections: [
         section("1. 컨설팅 개요 및 수행 실적", table([
           ["기업명", "㈜위딘"], ["사업명", program], ["수행계획", "총 12회차"],
-          ["실제 입력된 근무일 범위", total.period], ["기록 입력 회차", total.recorded.length + " / 12회"],
-          ["검토·제출 완료 표시", total.reviewed.length + " / 12회"],
-          ["확인 가능한 누적 근무시간", total.timed.length ? durationText(total.minutes) + " (" + total.timed.length + "회)" : empty],
-          ["일자·시간 확인 필요", total.pendingTimes + "회 (기록 입력 회차 중)"], ["실제 기록 미입력 회차", missing || "없음"]
+          [exampleMode ? "가상 근무일 범위" : "실제 입력된 근무일 범위", total.period], ["기록 입력 회차", total.recorded.length + " / 12회"],
+          [exampleMode ? "가상 검토 완료 표시" : "검토·제출 완료 표시", total.reviewed.length + " / 12회"],
+          [exampleMode ? "가상 누적 수행시간" : "확인 가능한 누적 근무시간", total.timed.length ? durationText(total.minutes) + " (" + total.timed.length + "회)" : empty],
+          ["일자·시간 확인 필요", total.pendingTimes + "회 (기록 입력 회차 중)"], [exampleMode ? "가상 기록 미입력 회차" : "실제 기록 미입력 회차", missing || "없음"]
         ]), block("수행 방향", "기존 스마트공장·로봇 활용 수준을 진단하고 공정별 추가 로봇 및 AI 품질·예지보전·APS·AMR·디지털트윈 연계 개선을 검토하는 수행계획입니다.")),
-        section("2. 회차별 수행 현황", table(rows, ["회차", "수행계획 주제", "실제 수행일", "확인 시간", "기록 상태"])),
-        section("3. 확인된 개선효과 및 근거", ...(effects("verified-effect").length ? effects("verified-effect") : [block("확인 결과", "")])),
-        section("4. 예상 개선효과 및 목표", ...(effects("expected-effect").length ? effects("expected-effect") : [block("예상 결과", "")])),
-        section("5. 후속조치 · 개선 실행계획 · 로드맵", ...(actionRows.length ?
+        ...summary,
+        section((summary.length + 2) + ". 회차별 수행 현황", table(rows, ["회차", "수행계획 주제", exampleMode ? "가상 수행일" : "실제 수행일", "확인 시간", "기록 상태"])),
+        section((summary.length + 3) + (exampleMode ? ". 가상 PoC·검증 결과 및 근거" : ". 확인된 개선효과 및 근거"), ...(effects("verified-effect").length ? effects("verified-effect") : [block("확인 결과", "")])),
+        section((summary.length + 4) + ". 예상 개선효과 및 목표", ...(effects("expected-effect").length ? effects("expected-effect") : [block("예상 결과", "")])),
+        section((summary.length + 5) + ". 후속조치 · 개선 실행계획 · 로드맵", ...(actionRows.length ?
           [table(actionRows, ["회차", "미해결 사항·조치", "담당·기한", "로드맵·차기 일정"])] : [block("후속조치", "")])),
         ...total.recorded.flatMap(record => reportSections(record, false)),
-        section("종합 검토", block("검토용 초안", "실제 기록 입력 회차의 내용을 누적 반영했습니다. 각 회차의 확인 근거, 검증 상태, 결과물 및 미해결 사항은 원본 증빙·기업 확인 후 확정합니다."), block("미입력 회차", missing || "없음"))
+        section("종합 검토", block("검토용 초안", exampleMode ?
+          "가상 입력 회차의 교육용 시나리오를 누적 반영했습니다. 실제 수행 결과, 공급사 평가, 사업 신청 상태 및 개선효과는 기업 확인과 원자료·검증 결과에 따라 작성합니다." :
+          "실제 기록 입력 회차의 내용을 누적 반영했습니다. 각 회차의 확인 근거, 검증 상태, 결과물 및 미해결 사항은 원본 증빙·기업 확인 후 확정합니다."), block("미입력 회차", missing || "없음"))
       ]
     };
   }
@@ -266,8 +287,8 @@
     const element = document.getElementById("report-progress");
     element.replaceChildren();
     const values = [
-      [exampleMode ? "가상 입력 회차" : "기록 입력", exampleMode ? total.recorded.length + " / 1회" : total.recorded.length + " / 12회"],
-      [exampleMode ? "가상 검토·제출 표시" : "검토·제출 표시", exampleMode ? total.reviewed.length + " / 1회" : total.reviewed.length + " / 12회"],
+      [exampleMode ? "가상 입력 회차" : "기록 입력", total.recorded.length + " / " + (exampleMode ? exampleRoundCount : 12) + "회"],
+      [exampleMode ? "가상 검토 표시" : "검토·제출 표시", total.reviewed.length + " / " + (exampleMode ? exampleRoundCount : 12) + "회"],
       [exampleMode ? "가상 수행시간" : "누적 확인 시간", total.timed.length ? durationText(total.minutes) : "미기재"],
       ["일자·시간 확인 필요", total.pendingTimes + "회"]
     ];
@@ -282,7 +303,7 @@
     const records = getRecords();
     const record = records[Number(roundSelect.value) - 1];
     const cumulative = kindSelect.value === "cumulative";
-    roundSelect.disabled = cumulative || exampleMode;
+    roundSelect.disabled = exampleMode ? !fullExample : cumulative;
     model = cumulative ? buildCumulative(records) : kindSelect.value === "round" ? buildRoundReport(record) : buildJournal(record);
     if (exampleMode) {
       model.title = "[가상 예시] " + model.title;
@@ -294,7 +315,8 @@
     renderDocument(model);
     const total = stats(records);
     state.dataset.unready = String(exampleMode || !storageAvailable || (cumulative ? total.recorded.length < 12 : !record.recorded || record.missing.length > 0));
-    state.textContent = exampleMode ? "01회차 가상 입력값으로 자동 작성했습니다. 교육용 예시이며 실제 기록·사진·서명으로 사용하지 않습니다." :
+    state.textContent = exampleMode ? (cumulative ? total.recorded.length + " / 12회차 가상 입력값으로 누적 결과보고서를 자동 작성했습니다." :
+      record.number + "회차 가상 입력값으로 자동 작성했습니다.") + " 교육용 예시이며 실제 기록·사진·서명으로 사용하지 않습니다." :
       !storageAvailable ? "브라우저 저장 데이터에 접근할 수 없습니다. 입력 페이지에서 기록을 확인하세요." : cumulative ?
       "실제 기록 입력 " + total.recorded.length + "/12회 · 누적 보고서를 최신 저장값으로 작성했습니다." :
       record.number + "회차 · " + (record.recorded ? "저장된 실제 수행기록 반영" : "실제 수행기록 미입력") +
@@ -329,32 +351,38 @@
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  (exampleMode ? titles.slice(0, 1) : titles).forEach((title, i) => {
+  (exampleMode && !fullExample ? titles.slice(0, 1) : titles).forEach((title, i) => {
     const option = document.createElement("option");
     option.value = String(i + 1);
     option.textContent = formatNumber(i + 1) + "회차 · " + title;
     roundSelect.append(option);
   });
   const initialRound = Number(params.get("round"));
-  roundSelect.value = !exampleMode && initialRound >= 1 && initialRound <= 12 && Number.isInteger(initialRound) ? String(initialRound) : "1";
-  if (exampleMode) kindSelect.querySelector('option[value="cumulative"]').remove();
+  roundSelect.value = (!exampleMode || fullExample) && initialRound >= 1 && initialRound <= 12 && Number.isInteger(initialRound) ? String(initialRound) : "1";
+  if (exampleMode && !fullExample) kindSelect.querySelector('option[value="cumulative"]').remove();
+  if (fullExample) kindSelect.value = "cumulative";
   if ([...kindSelect.options].some(option => option.value === params.get("kind"))) kindSelect.value = params.get("kind");
   function updateSelection() {
     const url = new URL(location.href);
     url.searchParams.set("round", roundSelect.value);
     url.searchParams.set("kind", kindSelect.value);
     try { history.replaceState(null, "", url); } catch { /* Local-file browsers may restrict URL updates. */ }
+    syncExampleInput();
     refresh();
   }
   roundSelect.addEventListener("change", updateSelection);
   kindSelect.addEventListener("change", updateSelection);
   function setupExample() {
     document.body.classList.add("report-example-mode");
-    document.title = "1회차 가상 수행일지·결과보고서 예시 | ㈜위딘";
-    document.querySelector(".work-cover h1").textContent = "1회차 가상 수행결과 · 자동작성 예시";
-    document.querySelector(".work-cover h1 + p").textContent = "가상의 킥오프 입력값으로 수행일지와 컨설팅 결과보고서 작성 과정을 확인합니다.";
+    const roundLabel = fullExample ? "1~12회차" : "1회차";
+    document.title = roundLabel + " 가상 수행일지·결과보고서 예시 | ㈜위딘";
+    document.querySelector(".work-cover h1").textContent = roundLabel + " 가상 수행결과 · 자동작성 예시";
+    document.querySelector(".work-cover h1 + p").textContent = fullExample ?
+      "12회차 가상 수행기록을 선택·수정하고 회차별 일지와 누적 최종 결과보고서를 확인합니다." :
+      "가상의 킥오프 입력값으로 수행일지와 컨설팅 결과보고서 작성 과정을 확인합니다.";
     document.querySelector(".work-cover small").textContent = "교육용 예시 · 실제 기업 수행기록과 분리";
-    document.getElementById("report-example-link").hidden = true;
+    document.getElementById("report-example-link").hidden = !fullExample;
+    document.getElementById("report-all-example-link").hidden = fullExample;
     const realLink = document.getElementById("report-real-link");
     realLink.textContent = "실제 수행결과 입력";
     realLink.href = "journals.html#result-input-01";
@@ -365,8 +393,39 @@
     notice.hidden = false;
     panel.hidden = false;
     const fieldRoot = document.getElementById("example-fields");
+    const nav = document.getElementById("example-round-nav");
+    const selectedHeading = document.getElementById("example-selected-round");
+    const selectedIndex = () => Number(roundSelect.value) - 1;
+    if (fullExample) {
+      notice.querySelector("p").textContent = "1~12회차 가상 방문·면담·진단·공급사 비교·PoC·최종 합의 및 사업계획을 연결한 교육용 사례입니다. 각 회차 입력을 수정하면 누적 최종 결과보고서가 갱신되며 실제 기록에 저장되지 않습니다.";
+      panel.querySelector("summary strong").textContent = "1~12회차 전체 가상 수행결과 입력 예시";
+      panel.querySelector("summary small").textContent = "12회차 × 26개 = 312개 가상 입력 항목 · 회차 선택 후 확인/수정";
+      nav.hidden = false;
+      selectedHeading.hidden = false;
+      document.getElementById("example-reset").textContent = "선택 회차 가상 예시로 초기화";
+      document.getElementById("example-reset-all").hidden = false;
+      document.getElementById("example-cumulative").hidden = false;
+      document.getElementById("example-final-link").hidden = false;
+      for (const link of notice.querySelectorAll('a[href*="example=1&"]')) {
+        link.href = link.href.replace("example=1&", "example=12&");
+      }
+      for (const [i, title] of titles.entries()) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "example-round-button";
+        button.dataset.exampleRound = String(i + 1);
+        appendText(button, "strong", formatNumber(i + 1) + "회차");
+        appendText(button, "small", title);
+        appendText(button, "small", exampleValues[i].date, "example-round-date");
+        button.addEventListener("click", () => {
+          roundSelect.value = String(i + 1);
+          updateSelection();
+        });
+        nav.append(button);
+      }
+    }
     function setInput(input) {
-      const value = exampleValues[input.dataset.exampleField];
+      const value = exampleValues[selectedIndex()][input.dataset.exampleField];
       if (input.type === "checkbox") input.checked = value === "1";
       else input.value = value || "";
     }
@@ -391,7 +450,10 @@
         input.dataset.exampleField = key;
         setInput(input);
         input.addEventListener("input", () => {
-          exampleValues[key] = input.type === "checkbox" ? (input.checked ? "1" : "0") : input.value;
+          exampleValues[selectedIndex()][key] = input.type === "checkbox" ? (input.checked ? "1" : "0") : input.value;
+          if (fullExample && key === "date") {
+            nav.querySelector('[data-example-round="' + roundSelect.value + '"] .example-round-date').textContent = input.value || "미입력";
+          }
           refresh();
         });
         wrapper.append(input);
@@ -399,9 +461,24 @@
       }
       fieldRoot.append(grid);
     }
-    document.getElementById("example-reset").addEventListener("click", () => {
-      Object.assign(exampleValues, window.widinConsultingExample.values);
+    syncExampleInput = () => {
       fieldRoot.querySelectorAll("[data-example-field]").forEach(setInput);
+      if (fullExample) {
+        selectedHeading.textContent = formatNumber(Number(roundSelect.value)) + "회차 · " + titles[selectedIndex()];
+        nav.querySelectorAll("[data-example-round]").forEach((button, i) => {
+          button.setAttribute("aria-pressed", String(i === selectedIndex()));
+          button.querySelector(".example-round-date").textContent = exampleValues[i].date || "미입력";
+        });
+      }
+    };
+    document.getElementById("example-reset").addEventListener("click", () => {
+      Object.assign(exampleValues[selectedIndex()], exampleSource[selectedIndex()]);
+      syncExampleInput();
+      refresh();
+    });
+    document.getElementById("example-reset-all").addEventListener("click", () => {
+      exampleSource.forEach((values, i) => Object.assign(exampleValues[i], values));
+      syncExampleInput();
       refresh();
     });
     function showDocument(kind) {
@@ -414,8 +491,10 @@
     }
     document.getElementById("example-journal").addEventListener("click", () => showDocument("journal"));
     document.getElementById("example-report").addEventListener("click", () => showDocument("round"));
+    document.getElementById("example-cumulative").addEventListener("click", () => showDocument("cumulative"));
     for (const link of notice.querySelectorAll('a[href*="kind="]')) {
       link.addEventListener("click", event => {
+        if (link.hidden) return;
         event.preventDefault();
         showDocument(new URL(link.href).searchParams.get("kind"));
       });
@@ -426,6 +505,7 @@
     document.getElementById("edit-round").addEventListener("click", () => { panel.open = true; });
     notice.querySelector('a[href="#example-input"]').addEventListener("click", () => { panel.open = true; });
     window.addEventListener("hashchange", openSampleInput);
+    syncExampleInput();
     openSampleInput();
   }
   document.getElementById("report-word").addEventListener("click", () => {
